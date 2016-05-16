@@ -2,9 +2,18 @@
 
 ## Overview
 
-Welcome to the Swift LispKit Wiki. This wiki is work in progress.
+Welcome to the LispKit Wiki. This wiki is work in progress. It provides information on the architecture of the system as well as the supported Lisp-based language.
 
-## Resources
+## Architecture
 
-* [Virtual Machine](Virtual Machine)
-* [Virtual Machine](Virtual-Machine)
+_LispKit_ is a MacOS X framework providing functionality for parsing, compiling, and executing Lisp expressions. _LispKit_ is written fully in the programming language [Swift](http://www.swift.org).
+
+1. Parser
+2. Representation of expressions
+3. Compilation to bytecode
+4. [Virtual Machine](Virtual Machine)
+5. [Bytecode instructions](Instructions)
+
+## LispKit Language
+
+The language supported by _LispKit_ is based on the R5RS standard of Scheme.
