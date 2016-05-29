@@ -53,9 +53,9 @@
 
 | Instruction                 | Explanation |
 |:----------------------------|:------------|
-| `make_promise`&nbsp;_n_,_f_ | Creates a promise on the stack whose value will be computed by executing a closure that consists of _n_ captured variables (on the stack), and the code fragment at index _f_. |
+| `make_promise`              | Creates a new promise on the stack whose value will be computed by executing the closure on top of the stack. |
 | `force`                     | Forces the value of the promise on top of the stack. If the promise has been evaluated already, push the value onto the stack and skip the next instruction (which is typically a `store_in_promise` instruction). |
-| `store_in_promise`          | Stores the value on top of the stack in the promise of the second top-most value on the stack. The promise gets removed from the stack. |
+| `store_in_promise`          | Stores the value on top of the stack in the promise to which the second top-most entry on the stack The promise gets removed from the stack. |
 
 ## Variables
 
@@ -68,65 +68,65 @@
 
 | Instruction                    | Explanation |
 |:-------------------------------|:------------|
-| `push_global`&nbsp;_c_         | TODO |
-| `set_global`&nbsp;_c_          | TODO |
-| `define_global`&nbsp;_c_       | TODO |
-| `push_captured`&nbsp;_d_       | TODO |
-| `push_captured_value`&nbsp;_d_ | TODO |
-| `set_captured_value`&nbsp;_d_  | TODO |
-| `push_local`&nbsp;_o_          | TODO |
-| `push_local_value`&nbsp;_o_    | TODO |
-| `set_local_value`&nbsp;_o_     | TODO |
+| `push_global`&nbsp;_c_         | _c_ is an index into the constant pool referring to a symbol. `push_global` pushes the value to which this symbol is bound in the global environment onto the stack. |
+| `set_global`&nbsp;_c_          | _c_ is an index into the constant pool referring to a symbol. `set_global` binds the symbol in the global environment to the value on top of the stack. `set_global` fails if the symbol has not previously been bound in the global environment. |
+| `define_global`&nbsp;_c_       | _c_ is an index into the constant pool referring to a symbol. `define_global` binds the symbol in the global environment to the value on top of the stack. As opposed to `set_global`, the symbol does not have to be bound previously. |
+| `push_captured`&nbsp;_d_       | _d_ is an index into the capture list. `push_captured` pushes the value _d_ refers to onto the stack. |
+| `push_captured_value`&nbsp;_d_ | _d_ is an index into the capture list referring to a variable. `push_captured_value` pushes the value of the variable to which _d_ refers to onto the stack. |
+| `set_captured_value`&nbsp;_d_  | _d_ is an index into the capture list referring to a variable. `set_captured_value` stores the value on top of the stack in the variable to which _d_ refers to. |
+| `push_local`&nbsp;_o_          | _o_ is an offset relative to the frame pointer. `push_local` pushes the value in this location onto the stack. |
+| `push_local_value`&nbsp;_o_    | _o_ is an offset relative to the frame pointer referring to a variable. `push_local_value` pushes the value of this variable onto the stack. |
+| `set_local_value`&nbsp;_o_     | _o_ is an offset relative to the frame pointer referring to a variable. `set_local_value` stores the value on top of the stack in this variable. |
 
 ## Control flow
 
 | Instruction              | Explanation |
 |:-------------------------|:------------|
-| `branch`&nbsp;_i_        | TODO |
-| `branch_if`&nbsp;_i_     | TODO |
-| `branch_if_not`&nbsp;_i_ | TODO |
-| `and`&nbsp;_i_           | TODO |
-| `or`&nbsp;_i_            | TODO |
+| `branch`&nbsp;_i_        | _i_ is an offset relative to the current instruction pointer. `branch` jumps to the instruction to which _i_ refers to. |
+| `branch_if`&nbsp;_i_     | _i_ is an offset relative to the current instruction pointer. `branch_if` jumps to the instruction to which _i_ refers to if the value on the stack is not `#false`. |
+| `branch_if_not`&nbsp;_i_ | _i_ is an offset relative to the current instruction pointer. `branch_if` jumps to the instruction to which _i_ refers to if the value on the stack is `#false`. |
+| `or`&nbsp;_i_            | _i_ is an offset relative to the current instruction pointer. `or` jumps to the instruction to which _i_ refers to if the value on the stack is not `#false`. As opposed to `branch_if`, the value on top of the stack will remain there. Only if the value on top of the stack is `#false`, `or` will pop this value off the stack. |
+| `and`&nbsp;_i_           | _i_ is an offset relative to the current instruction pointer. `or` jumps to the instruction to which _i_ refers to if the value on the stack is `#false`. As opposed to `branch_if_not`, the value on top of the stack will remain there. Only if the value on top of the stack is not `#false`, `and` will pop this value off the stack. |
 
 ## Equivalences
 
 | Instruction        | Explanation |
 |:-------------------|:------------|
-| `eq`               | TODO |
-| `eqv`              | TODO |
-| `equal`            | TODO |
+| `eq`               | Compares the top two values on the stack via `eq?` and pushes the result onto the stack. |
+| `eqv`              | Compares the top two values on the stack via `eqv?` and pushes the result onto the stack. |
+| `equal`            | Compares the top two values on the stack via `equal?` and pushes the result onto the stack. |
 
 ## Containers
 
 | Instruction              | Explanation |
 |:-------------------------|:------------|
-| `list`&nbsp;_n_          | TODO |
-| `cons`                   | TODO |
-| `car`                    | TODO |
-| `cdr`                    | TODO |
-| `vector`&nbsp;_n_        | TODO |
-| `list_to_vector`         | TODO |
-| `vector_append`&nbsp;_n_ | TODO |
-| `is_vector`              | TODO |
+| `list`&nbsp;_n_          | Pops the top _n_ values off the stack and constructs a list out of them on top of the stack. |
+| `cons`                   | Pops the head and the tail of a new pair off the stack and pushes a new pair with this head and tail onto the stack. |
+| `car`                    | Pops a pair off the stack and pushes its head onto the stack. |
+| `cdr`                    | Pops a pair off the stack and pushes its tail onto the stack. |
+| `vector`&nbsp;_n_        | Pops the top _n_ values off the stack and constructs a vector out of them on top of the stack. |
+| `list_to_vector`         | Converts a list to a vector. |
+| `vector_append`&nbsp;_n_ | Pops the top _n_ vectors off the stack and constructs a new vector by concatenating the individual vectors. |
+| `is_vector`              | Pushes `#false` onto the stack if the current value on top of the stack is not a vector. |
 
 ## Math
 
 | Instruction       | Explanation |
 |:------------------|:------------|
-| `fx_plus`         | TODO |
-| `fx_minus`        | TODO |
-| `fx_mult`         | TODO |
-| `fx_div`          | TODO |
-| `fl_plus`         | TODO |
-| `fl_minus`        | TODO |
-| `fl_mult`         | TODO |
-| `fl_div`          | TODO |
+| `fx_plus`         | Computes the sum of two fixnum values on the stack. |
+| `fx_minus`        | Computes the difference of two fixnum values on the stack. |
+| `fx_mult`         | Multiplies two fixnum values on the stack. |
+| `fx_div`          | Divides a fixnum value by another fixnum value on the stack. |
+| `fl_plus`         | Computes the sum of two flonum values on the stack. |
+| `fl_minus`        | Computes the difference of two flonum values on the stack. |
+| `fl_mult`         | Multiplies two flonum values on the stack. |
+| `fl_div`          | Divides a flonum value by another flonum value on the stack. |
 
 ## Miscellaneous
 
 | Instruction           | Explanation |
 |:----------------------|:------------|
-| `noop`                | TODO |
-| `push_current_time`   | TODO |
-| `display`             | TODO |
-| `newline`             | TODO |
+| `push_current_time`   | Pushes the current time as a flonum onto the stack. The time is expressed as seconds since January 1, 1970 at 00:00. |
+| `display`             | Displays the value on top of the stack on the console. |
+| `newline`             | Displays a newline character on the console. |
+| `noop`                | Empty operation; proceeds to the next instruction. |
