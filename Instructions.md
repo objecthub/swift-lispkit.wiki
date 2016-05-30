@@ -1,6 +1,6 @@
 # LispKit Bytecode Instructions
 
-## Stack management
+## Stack
 
 | Instruction           | Explanation |
 |:----------------------|:------------|
@@ -15,10 +15,11 @@
 | Instruction              | Explanation |
 |:-------------------------|:------------|
 | `push_undef`             | Pushes the _undefined value_ onto the stack. |
+| `push_void`              | Pushes the _void value_ onto the stack. |
 | `push_eof`               | Pushes the _EOF value_ onto the stack. |
 | `push_null`              | Pushes value _null_ (empty list) onto the stack. |
-| `push_true`              | Pushes value _true_ onto the stack. |
-| `push_false`             | Pushes value _false_ onto the stack. |
+| `push_true`              | Pushes value `#true` onto the stack. |
+| `push_false`             | Pushes value `#false` onto the stack. |
 | `push_fixnum`&nbsp;_n_   | Pushes the fixnum _n_ onto the stack. |
 | `push_bignum`&nbsp;_bn_  | Pushes the bignum _bn_ onto the stack. |
 | `push_rat`&nbsp;_r_      | Pushes the rational number _r_ onto the stack. |
@@ -62,7 +63,7 @@
 | Instruction                       | Explanation |
 |:----------------------------------|:------------|
 | `make_local_variable`&nbsp;_o_    |  Creates a new variable, pops an expression from the stack and assignes the variable this expression as its initial value. The variable is then stored at the location specified by the frame pointer offset _o_. |
-| `make_variable_argument`&nbsp;_n_ | Creates a new variable and assignes the variable the expression at the location specified by the frame pointer offset _o_. The variable is then stored at the location specified by the frame pointer offset _o_; i.e. this instruction swaps a value on the stack with a variable with the same value. |
+| `make_variable_argument`&nbsp;_o_ | Creates a new variable and assignes the variable the expression at the location specified by the frame pointer offset _o_. The variable is then stored at the location specified by the frame pointer offset _o_, i.e. this instruction swaps a value on the stack with a variable with the same value. |
 
 ## Bindings
 
@@ -76,6 +77,7 @@
 | `set_captured_value`&nbsp;_d_  | _d_ is an index into the capture list referring to a variable. `set_captured_value` stores the value on top of the stack in the variable to which _d_ refers to. |
 | `push_local`&nbsp;_o_          | _o_ is an offset relative to the frame pointer. `push_local` pushes the value in this location onto the stack. |
 | `push_local_value`&nbsp;_o_    | _o_ is an offset relative to the frame pointer referring to a variable. `push_local_value` pushes the value of this variable onto the stack. |
+| `set_local`&nbsp;_o_     | _o_ is an offset relative to the frame pointer. `set_local` stores the value on top of the stack in this stack location overwriting the previous value. |
 | `set_local_value`&nbsp;_o_     | _o_ is an offset relative to the frame pointer referring to a variable. `set_local_value` stores the value on top of the stack in this variable. |
 
 ## Control flow
@@ -129,4 +131,4 @@
 | `push_current_time`   | Pushes the current time as a flonum onto the stack. The time is expressed as seconds since January 1, 1970 at 00:00. |
 | `display`             | Displays the value on top of the stack on the console. |
 | `newline`             | Displays a newline character on the console. |
-| `noop`                | Empty operation; proceeds to the next instruction. |
+| `noop`                | Empty instruction; proceeds to the next instruction. |
