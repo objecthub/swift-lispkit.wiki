@@ -1,4 +1,4 @@
-<img src="images/lispkit_logo_small.png" alt="LispKit" width="80" height="80" align="middle" />&nbsp;Swift LispKit
+<img src="https://github.com/objecthub/swift-lispkit/wiki/images/lispkit_logo_small.png" alt="LispKit" width="80" height="80" align="middle" />&nbsp;Swift LispKit
 ======================================================
 
 ## Overview
