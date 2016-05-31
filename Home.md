@@ -1,6 +1,9 @@
 <img src="images/lispkit_logo_small.png" alt="LispKit" width="80" height="80" align="middle" /> &nbsp; Swift LispKit
 ======================================================
 
+![LispKit stack frame](images/lispkit_logo_small.png) &nbsp; Swift LispKit
+======================================================
+
 ## Overview
 
 Welcome to the LispKit Wiki. This wiki is work in progress. It provides information on the architecture of the system as well as the supported Lisp-based language.
