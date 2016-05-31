@@ -5,8 +5,6 @@
 
 ## Organisation of stack
 
-![LispKit stack frame](https://raw.githubusercontent.com/wiki/objecthub/SwiftLispKit/images/stackframe.png)
-
+This is some text.
 ![LispKit stack frame](images/stackframe.png)
-
-![LispKit stack frame](https://raw.github.com/wiki/objecthub/SwiftLispKit/images/stackframe.png)
+And some more text.
