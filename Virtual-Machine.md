@@ -1,1 +1,6 @@
-TODO: Explain virtual machine
+# LispKit Virtual Machine
+
+## Components
+
+## Organisation of stack
+
