@@ -1,7 +1,4 @@
-<img src="images/lispkit_logo_small.png" alt="LispKit" width="80" height="80" align="middle" /> &nbsp; Swift LispKit
-======================================================
-
-![LispKit stack frame](images/lispkit_logo_small.png) &nbsp; Swift LispKit
+<img src="images/lispkit_logo_small.png" alt="LispKit" width="80" height="80" align="middle" />&nbsp;Swift LispKit
 ======================================================
 
 ## Overview
