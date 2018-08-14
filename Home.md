@@ -7,7 +7,7 @@ Welcome to the LispKit Wiki. This wiki is work in progress. It provides informat
 
 ## Architecture
 
-_LispKit_ is a MacOS X framework providing functionality for parsing, compiling, and executing Lisp expressions. _LispKit_ is written fully in the programming language [Swift](http://www.swift.org).
+_LispKit_ is a macOS framework supporting functionality for parsing, compiling, and executing Scheme expressions. _LispKit_ is written fully in the programming language [Swift](http://www.swift.org).
 
 1. Parser
 2. Representation of expressions
@@ -17,4 +17,4 @@ _LispKit_ is a MacOS X framework providing functionality for parsing, compiling,
 
 ## LispKit Language
 
-The language supported by _LispKit_ is based on the R5RS standard of Scheme.
+The language supported by _LispKit_ is based on the R7RS standard of Scheme. It provides all standard R7RS libraries, comes with a range of SRFI libraries, and defines a small number of [LispKit-specific libraries](Libraries).
