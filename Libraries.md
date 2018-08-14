@@ -1,4 +1,4 @@
 # Libraries
 
-* [(lispkit draw)](LispKit Draw)
+* [lispkit draw](LispKit Draw)
 
