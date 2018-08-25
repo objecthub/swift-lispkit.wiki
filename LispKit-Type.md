@@ -1,5 +1,3 @@
-# LispKit Type
-
 Library `(lispkit type)` provides a simple, lightweight type abstraction mechanism. It allows for creating new types at runtime that are disjoint from all existing types. The API for type creation and management is purely procedural. There is no explicit representation of types.
 
 ## Usage
