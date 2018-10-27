@@ -1,8 +1,6 @@
-Library `(lispkit draw)` defines an API for creating *drawings*. A drawing is defined in terms of a sequence of instructions for drawing *shapes* and *images*. Drawings can be composed and saved as a PDF. It is also possible to draw a drawing into a *bitmap* and save it in formats like PNG, JPG, or TIFF. A *bitmap* is a special *image* that is not based on vector graphics.
+Library `(lispkit draw)` an API for creating *drawings*. A drawing is defined in terms of a sequence of instructions for drawing *shapes* and *images*. Drawings can be composed and saved as a PDF. It is also possible to draw a drawing into a *bitmap* and save it in formats like PNG, JPG, or TIFF. A *bitmap* is a special *image* that is not based on vector graphics.
 
 Both drawings and shapes are based on a coordinate system whose zero point is in the upper left corner of a plane. The x and y axis extend to the right and down. Coordinates and dimensions are always expressed in terms of floating-point numbers.
-
-***
 
 ## Drawings
 
@@ -39,6 +37,11 @@ Sets the _stroke color_ for the given drawing, or `current-drawing` if the drawi
 
 Sets the _fill color_ for the given drawing, or `current-drawing` if the drawing argument is not provided.
 
+**(set-line-width _width_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(set-line-width _width drawing_)**  
+
+Sets the default _stroke width_ for the given drawing, or `current-drawing` if the drawing argument is not provided.
+
 **(set-shadow _color size blur-radius_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(set-shadow _color size blur-radius drawing_)**  
 
@@ -63,7 +66,7 @@ Disables the transformation _tf_ for subsequent drawing instructions of the give
 **(draw _shape width_)**  
 **(draw _shape width drawing_)**  
 
-Draws _shape_ with a given stroke _width_ into the drawing specified via _drawing_ or parameter object `current-drawing` if _drawing_ is not provided. `1.0` is the default for _width_ in case it is not provided. The stroke is drawn in the current stroke color of the drawing.
+Draws _shape_ with a given stroke _width_ into the drawing specified via _drawing_ or parameter object `current-drawing` if _drawing_ is not provided. The default for _width_, in case it is not provided, is set via _set-line-width_. The stroke is drawn in the current stroke color of the drawing.
 
 **(draw-dashed _shape lengths phase_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(draw-dashed _shape lengths phase width_)**  
@@ -74,13 +77,38 @@ Draws _shape_ with a dashed stroke of width _width_ into the drawing specified v
 **(fill _shape_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(fill _shape drawing_)**  
 
-Fills _shape_ with the current fill color in the drawing specified via _drawing_ or parameter object `current-drawing` if _drawing_ is not provided.
+Fills _shape_ with the current _fill color_ in the drawing specified via _drawing_ or parameter object `current-drawing` if _drawing_ is not provided.
 
 **(fill-gradient _shape colors_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(fill-gradient _shape colors spec_)**  
 **(fill-gradient _shape colors spec drawing_)**  
 
 Fills _shape_ with a gradient in the drawing specified via argument _drawing_ or parameter object `current-drawing` if _drawing_ is not provided. The gradient is specified in terms of a list of _colors_ and argument _spec_. _spec_ can either be a number or a point. If _spec_ is a number, this number determines an angle for a linear gradient. If _spec_ is a point, it is the center of a radial gradient.
+
+**(draw-line _start end_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(draw-line _start end drawing_)**  
+
+Draws a line between point _start_ and point _end_ in the drawing specified via argument _drawing_ or parameter object `current-drawing`, if _drawing_ is not provided. The line is drawn in the default _stroke width_ and the current _stroke color_.
+
+**(draw-rect _rect end_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(draw-rect _rect drawing_)**  
+
+Draws a rectangular given by _rect_ in the drawing specified via argument _drawing_ or parameter object `current-drawing`, if _drawing_ is not provided. The rectangular is drawn in the default _stroke width_ and the current _stroke color_.
+
+**(fill-rect _rect end_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(fill-rect _rect drawing_)**  
+
+Fills a rectangular given by _rect_ with the current _fill color_ in the drawing specified via argument _drawing_ or parameter object `current-drawing`, if _drawing_ is not provided.
+
+**(draw-ellipse _rect end_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(draw-ellipse _rect drawing_)**  
+
+Draws an ellipse into the rectangular _rect_ in the drawing specified via argument _drawing_ or parameter object `current-drawing`, if _drawing_ is not provided. The ellipse is drawn in the default _stroke width_ and the current _stroke color_.
+
+**(fill-ellipse _rect end_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(fill-ellipse _rect drawing_)**  
+
+Fills an ellipse given by rectangular _rect_ with the current _fill color_ in the drawing specified via argument _drawing_ or parameter object `current-drawing`, if _drawing_ is not provided.
 
 **(draw-text _str location font_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(draw-text _str location font color_)**  
@@ -124,11 +152,17 @@ Draws drawing _other_ into the drawing specified by argument _drawing_ or parame
 
 Draws drawing _other_ into the drawing specified by argument _drawing_ or parameter object `current-drawing` if _drawing_ is not provided. This function can be used to compose drawings in a way such that the drawing instructions from _other_ are inlined into _drawing_. 
 
-**(save-drawing _drawing path size_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-**(save-drawing _drawing path size title_)**  
-**(save-drawing _drawing path size title author_)**  
+**(save-drawing _path drawing size_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(save-drawing _path drawing size title_)**  
+**(save-drawing _path drawing size title author_)**  
 
-Saves _drawing_ into a PDF file at the given _path_. _size_ is a size specifying the width and height of the PDF page containing the drawing in points; i.e. the media box of the page is `(rect zero-point` _size_`)`.
+Saves _drawing_ into a PDF file at the given filepath _path_. _size_ is a size specifying the width and height of the PDF page containing the drawing in points; i.e. the media box of the page is `(rect zero-point` _size_`)`. _title_ and _author_ are optional strings defining the title and author metadata for the generated PDF file.
+
+**(save-drawings _path pages_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(save-drawings _path pages title_)**  
+**(save-drawings _path pages title author_)**  
+
+Saves a list of pages into a PDF file at the given filepath _path_. A page is defined in terms of a list of two elements (_drawing_ _size_), where _drawing_ is a drawing for that page and _size_ is a media box for the page.  _title_ and _author_ are optional strings defining the title and author metadata for the generated PDF file.
 
 **(drawing _body ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[syntax]</span>  
 
@@ -286,9 +320,9 @@ Returns `#t` if _obj_ is a bitmap-based image. Otherwise, it returns `#f`.
 
 Creates a new bitmap-based image by drawing the object _drawing_ into an empty bitmap of size _size_. _scale_ is a factor determining the pixel density. For a _scale_ factor of 1.0 (default), _size_ corresponds to the number of horizontal and vertical pixels. For 2.0, the number of pixels is the double of the horizontal and vertical size, etc.
 
-**(save-bitmap _bitmap path format_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(save-bitmap _path bitmap format_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Saves a given bitmap-based image in a file at _path_. _format_ is a symbol specifying the image file format. Supported are: `png`, `jpg`, `gif`, `bmp`, and `tiff`.
+Saves a given bitmap-based image _bitmap_ in a file at filepath _path_. _format_ is a symbol specifying the image file format. Supported are: `png`, `jpg`, `gif`, `bmp`, and `tiff`.
 
 ***
 
@@ -380,17 +414,80 @@ Fonts are immutable objects defining fonts in terms of a font name and a font si
 
 Returns `#t` if _obj_ is a font. Otherwise, it returns `#f`.
 
-**(font _name size_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(font _fontname size_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(font _familyname size weight trait ..._)**  
 
-Returns a new font object for a font with the given name and font size (in points).
+If only two arguments, _fontname_ and _size_, are provided, `font` will return a new font object for a font with the given font name and font size (in points). If more than two arguments are provided, `font` will return a new font object for a font with the given font family name, font size (in points), font weight, as well as a number of font traits.
+
+The weight of a font is specified as an integer on a scale from 0 to 15. Library `(lispkit draw)` exports the following weight constants:
+
+   - `ultralight` (1)
+   - `thin` (2)
+   - `light` (3)
+   - `book` (4)
+   - `normal` (5)
+   - `medium` (6)
+   - `demi` (7)
+   - `semi` (8)
+   - `bold` (9)
+   - `extra` (10)
+   - `heavy` (11)
+   - `super` (12)
+   - `ultra` (13)
+   - `extrablack` (14)
+
+Font traits are specified as integer masks. The following trait constants are exported from library `(lispkit draw)`:
+
+   - `italic`
+   - `boldface`
+   - `unitalic`
+   - `unboldface`
+   - `narrow`
+   - `expanded`
+   - `condensed`
+   - `small-caps`
+   - `poster`
+   - `compressed`
+   - `monospace`
 
 **(font-name _font_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Returns the name of _font_.
+Returns the font name of _font_.
+
+**(font-family-name _font_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns the font family name of _font_.
 
 **(font-size _font_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns the font size of _font_ in points.
+
+**(font-weight _font_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns the font weight of _font_. See documentation of function `font` for details.
+
+**(font-traits _font_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns the font traits of _font_ as an integer bitmask. See documentation of function `font` for details.
+
+**(font-has-traits _font trait ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns `#t` if font _font_ has all the given traits.
+
+**(available-fonts)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(available-fonts _trait ..._)**  
+
+Returns all the available fonts that have matching font traits.
+
+**(available-font-families)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns all the available font families, i.e. all font families for which there is at least one font installed.
+
+**(text-bounds _text_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(text-bounds _text font_)**  
+**(text-bounds _text font limits_)**  
+
+Returns a rect describing the boundaries of rendering the string _text_ in font _font_. _limits_ is an optional size describing the maximum width and height. If _limits_ is omitted, the maximum width and height is infinity. If _font_ is omitted, it is assumed that the font is the system font in the default system font size.
 
 ***
 
@@ -405,6 +502,10 @@ Returns `#t` if _obj_ is a valid point. Otherwise, it returns `#f`.
 **(point _x y_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns a point for coordinates _x_ and _y_.
+
+**(move-point _point dx fy_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Moves _point_ by _dx_ and _dy_ and returns the result as a point.
 
 **(point-x _point_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
@@ -455,6 +556,10 @@ Returns `#t` if _obj_ is a valid rect. Otherwise, it returns `#f`.
 
 Returns a rect either from the given _point_ and _size_, or from x-coordinate _x_, y-coordinate _y_, width _w_, and height _h_.
 
+**(move-rect _rect dx dy_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Moves _rect_ by _dx_ and _dy_ and returns the result.
+
 **(rect-point _rect_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns the upper left corner point of _rect_.
@@ -470,6 +575,10 @@ Returns the x-coordinate of the upper left corner point of _rect_.
 **(rect-y _rect_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns the y-coordinate of the upper left corner point of _rect_.
+
+**(rect-size _rect_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns the size of _rect_ as a size, i.e. as a pair of floating-point numbers where the car representes the width and the cdr represents the height of _rect_.
 
 **(rect-width _rect_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
