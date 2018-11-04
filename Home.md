@@ -12,7 +12,7 @@ _LispKit_ is a macOS framework supporting functionality for parsing, compiling, 
 1. Parser
 2. Representation of expressions
 3. Compilation to bytecode
-4. [Virtual Machine](Virtual Machine)
+4. [Virtual Machine](Virtual-Machine)
 5. [Bytecode instructions](Instructions)
 
 ## LispKit Language
