@@ -7,6 +7,8 @@
 * [(lispkit datatype)](LispKit-Datatype)
 * [(lispkit object)](LispKit-Object)
 * [(lispkit hashtable)](LispKit-Hashtable)
+* [(lispkit set)](LispKit-Set)
+* [(lispkit enum)](LispKit-Enum)
 * [(lispkit draw)](LispKit-Draw)
 * [(lispkit draw turtle)](LispKit-Draw-Turtle)
 
