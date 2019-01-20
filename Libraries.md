@@ -6,6 +6,7 @@
 * [(lispkit type)](LispKit-Type)
 * [(lispkit datatype)](LispKit-Datatype)
 * [(lispkit object)](LispKit-Object)
+* [(lispkit vector)](LispKit-Vector)
 * [(lispkit hashtable)](LispKit-Hashtable)
 * [(lispkit set)](LispKit-Set)
 * [(lispkit enum)](LispKit-Enum)
