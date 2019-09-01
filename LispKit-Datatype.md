@@ -6,7 +6,7 @@ Library `(lispkit datatype)` implements algebraic datatypes for LispKit. It prov
 ## Usage
 
 Here is an example of a datatype defining a tree for storing and finding elements:
-```
+```scheme
 (define-datatype tree tree?
   (empty)
   (node left element right) where (and (tree? left) (tree? right)))
@@ -14,7 +14,7 @@ Here is an example of a datatype defining a tree for storing and finding element
 The datatype `tree` defines a predicate `tree?` for checking whether a value is of type `tree`. In addition, it defines two variants with corresponding constructors `empty` and `node` for creating values of type `tree`. Variant `node` defines an invariant that prevents nodes from being constructed unless `left` and `right` are also trees.
 
 The following line defines a new tree:
-```
+```scheme
 (define t1 (node (empty) 4 (node 7 (empty) (empty))))
 ```
 Using `match`, values like `t1` can be deconstructed using pattern matching. The following function `elements` shows how to collect all elements from a tree in a list:
@@ -27,7 +27,7 @@ Using `match`, values like `t1` can be deconstructed using pattern matching. The
 `match` is a special form which takes a value of an algebraic datatype and matches it against a list of cases. Each case defines a pattern and a sequence of statements which get executed if the pattern matches the value.
 
 Cases can also optionally define a guard which is a boolean expression that gets executed if the pattern of the case matches a value. Only if the guard evaluates to true, the statements of the case get executed. Otherwise, pattern matching continues. The following function `insert` demonstrates this functionality:
-```
+```scheme
 (define (insert tree x)
   (match tree
     ((empty)
@@ -38,27 +38,27 @@ Cases can also optionally define a guard which is a boolean expression that gets
       (node l e (insert r x)))))
 ```
 A new tree `t2`, with two new elements inserted, can be created like this:
-```
+```scheme
 (define t2 (insert (insert t1 2) 9))
 ```
 If a pattern is used frequently containing a lot of boilerplate, it is possible to define a shortcut using the `define-pattern` syntax:
-```
+```scheme
 (define-pattern (single x)
   (node (empty) x (empty)))
 ```
 With this declaration, it is possible to use `single` in patterns. The following example also shows that it is possible to use `else` for defining a fallback case, if no other pattern is matching.
-```
+```scheme
 (match t
   ((empty) #f)
   ((single x) x)
   (else (error "two many elements")))
 ```
 `single` can also be used as a constructor for creating trees with a single element:
-```
+```scheme
 (single 6)
 ```
 An advanced feature of `match` is the usage of pattern alternatives in a single case of a `match` construct. This can be achieved using the `or` form on the top level of a pattern:
-```
+```scheme
 (define (has-many-elements tree)
   (match tree
     ((or (empty) (single _)) #f)
