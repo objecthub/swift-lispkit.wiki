@@ -15,13 +15,13 @@ The most general notation (external representation) for Scheme pairs is the "dot
 
 A more streamlined notation can be used for lists: the elements of the list are simply enclosed in parentheses and separated by spaces. The empty list is written `()`. For example,
 
-```
+```scheme
 (a b c d e)
 ```
 
 and
 
-```
+```scheme
 (a . (b . (c . (d . (e . ())))))
 ```
 
@@ -29,13 +29,13 @@ are equivalent notations for a list of symbols.
 
 A chain of pairs not ending in the empty list is called an _improper list_. Note that an improper list is not a list. The list and dotted notations can be combined to represent improper lists:
 
-```
+```scheme
 (a b c . d)
 ```
 
 is equivalent to
 
-```
+```scheme
 (a . (b . (c . d)))
 ```
 
@@ -60,7 +60,7 @@ Returns the contents of the cdr field of pair _xs_. Note that it is an error to 
 
 These procedures are compositions of `car` and `cdr` as follows:
 
-```
+```scheme
 (define (caar x) (car (car x)))
 (define (cadr x) (car (cdr x)))
 (define (cdar x) (cdr (car x)))
@@ -106,7 +106,7 @@ Returns a list of _k_ elements. If argument _fill_ is given, then each element i
 
 Returns a list of its arguments, i.e. (_x ..._).
 
-```
+```scheme
 (list ’a (+ 3 4) ’c)   ⇒  (a 7 c)
 (list)                 ⇒  ()
 ```
@@ -115,7 +115,7 @@ Returns a list of its arguments, i.e. (_x ..._).
 
 Returns the length of list _xs_.
 
-```
+```scheme
 (length ’(a b c))          ⇒  3
 (length ’(a (b) (c d e)))  ⇒  3
 (length ’())               ⇒  0
@@ -150,7 +150,7 @@ Applies the predicate _pred_ across the lists _xs ..._, returning `#t` if the pr
 Returns a list consisting of the elements of the first list _xs_
 followed by the elements of the other lists. If there are no arguments, the empty list is returned. If there is exactly one argument, it is returned. The last argument, if there is one, can be of any type. An improper list results if the last argument is not a proper list.
 
-```
+```scheme
 (append ’(x) ’(y))          ⇒  (x y)
 (append ’(a) ’(b c d))      ⇒  (a b c d)
 (append ’(a (b)) ’((c)))    ⇒  (a (b) (c))
@@ -166,7 +166,7 @@ This procedure appends the elements of the list of lists _xss_. That is, `concat
 
 Procedure `reverse` returns a list consisting of the elements of list _xs_ in reverse order.
 
-```
+```scheme
 (reverse '(a b c))              ⇒ (c b a)
 (reverse '(a (b c) d (e (f))))  ⇒ ((e (f)) d (b c) a)
 ```
@@ -175,7 +175,7 @@ Procedure `reverse` returns a list consisting of the elements of list _xs_ in re
 
 Returns all the elements of list _xs_ that satisfy predicate _pred_. Elements in the result list occur in the same order as they occur in the argument list _xs_.
 
-```
+```scheme
 (filter even? '(0 7 8 8 43 -4))  ⇒  (0 8 8 -4)
 ```
 
@@ -183,7 +183,7 @@ Returns all the elements of list _xs_ that satisfy predicate _pred_. Elements in
 
 Returns a list without the elements of list _xs_ that satisfy predicate _pred_: `(lambda (pred list) (filter (lambda (x) (not (pred x))) list))`. Elements in the result list occur in the same order as they occur in the argument list _xs_.
 
-```
+```scheme
 (remove even? '(0 7 8 8 43 -4))  ⇒  (7 43)
 ```
 
@@ -191,7 +191,7 @@ Returns a list without the elements of list _xs_ that satisfy predicate _pred_: 
 
 Partitions the elements of list _xs_ with predicate _pred_ returning two values: the list of in-elements (i.e. elements from _xs_ satisfying _pred_) and the list of out-elements. Elements occur in the result lists in the same order as they occur in the argument list _xs_.
 
-```
+```scheme
 (partition symbol? '(one 2 3 four five 6))  ⇒  (one four five)
                                                (2 3 6)
 ```
@@ -203,7 +203,7 @@ The map procedure applies procedure _proc_ element-wise to the elements of the l
 It is an error if _proc_ does not accept as many arguments as there
 are lists _xs ..._ and return a single value.
 
-```
+```scheme
 (map cadr '((a b) (d e) (g h)))             ⇒  (b e h)
 
 (map (lambda (n) (expt n n)) '(1 2 3 4 5))  ⇒  (1 4 27 256 3125)
@@ -224,14 +224,14 @@ The arguments to `for-each` _xs ..._ are like the arguments to `map`, but `for-e
 
 Fundamental list recursion operator applying _f_ to the elements _x1 ... xn_ of list _xs_ in the following way: `(f ... (f (f z x1) x2) ... xn)`. In other words, this function applies _f_ recursively based on the following rules, assuming one list parameter _xs_:
 
-```
+```scheme
 (fold-left f z xs)   ⇒  (fold-left f (f z (car xs)) (cdr xs))
 (fold-left f z '())  ⇒  z
 ```
 
 If _n_ list arguments are provided, then function _f_ must take _n + 1_ parameters: one element from each list, and the "seed" or fold state, which is initially _z_ as its very first argument. The `fold-left` operation terminates when the shortest list runs out of values.
 
-```
+```scheme
 (fold-left (lambda (x y) (cons y x)) '() '(1 2 3 4))  ⇒  (4 3 2 1)
 (define (xcons+ rest a b) (cons (+ a b) rest))
 (fold-left xcons+ '() '(1 2 3 4) '(10 20 30 40 50))   ⇒  (44 33 22 11)
@@ -243,7 +243,7 @@ Please note, compared to function `fold` from library `(srfi 1)`, this function 
 
 Fundamental list recursion operator applying _f_ to the elements _x1 ... xn_ of list _xs_ in the following way: `(f x1 (f x2 ... (f xn z)))`. In other words, this function applies _f_ recursively based on the following rules, assuming one list parameter _xs_:
 
-```
+```scheme
 (fold-right f z xs)               ⇒  (f (car xs) (fold-right f z (cdr xs)))
 (fold-right f z '())              ⇒  z
 (define (xcons xs x) (cons x xs))
@@ -252,7 +252,7 @@ Fundamental list recursion operator applying _f_ to the elements _x1 ... xn_ of 
 
 If _n_ list arguments _xs ..._ are provided, then function _f_ must take _n + 1_ parameters: one element from each list, and the "seed" or fold state, which is initially _z_. The `fold-right` operation terminates when the shortest list runs out of values.
 
-```
+```scheme
 (fold-right (lambda (x l) (if (even? x) (cons x l) l))
             '()
             '(1 2 3 4 5 6))  ⇒  (2 4 6)
@@ -272,7 +272,7 @@ Merges two lists _xs_ and _ys_ which are both sorted with respect to the total o
 
 Returns a list with _count_ elements. Element _i_ of the list, where _0 ≤ i < count_, is produced by `(`_proc i_`)`.
 
-```
+```scheme
 (tabulate 4 fx1+)  ⇒  (1 2 3 4)
 ```
 
@@ -282,7 +282,7 @@ Returns a list with _count_ elements. Element _i_ of the list, where _0 ≤ i < 
 
 Returns a list containing the elements `(start start+step ... start+(count-1)*step)`. The _start_ and _step_ parameters default to 0 and 1.
 
-```
+```scheme
 (iota 5)         ⇒  (0 1 2 3 4)
 (iota 5 0 -0.1)  ⇒  (0 -0.1 -0.2 -0.3 -0.4)
 ```
@@ -293,7 +293,7 @@ Returns a list containing the elements `(start start+step ... start+(count-1)*st
 
 Returns the sublist of list _xs_ obtained by omitting the first _k_ elements. Procedure `list-tail` could be defined by
 
-```
+```scheme
 (define (list-tail xs k)
   (if (zero? k) xs (list-tail (cdr xs) (- k 1))))
 ```
@@ -323,7 +323,7 @@ Returns a copy of list _xs_ with all entries equal to element _obj_ removed. `de
 
 _alist_ must be an association list, i.e. a list of key/value pairs. This family of procedures finds the first pair in _alist_ whose car field is _obj_, and returns that pair. If no pair in _alist_ has _obj_ as its car, then `#f` is returned. The `assq` procedure uses `eq?` to compare _obj_ with the car fields of the pairs in _alist_, while `assv` uses `eqv?` and `assoc` uses _compare_ if given, and `equal?` otherwise.
 
-```
+```scheme
 (define e '((a 1) (b 2) (c 3)))
 (assq 'a e)                             ⇒  (a 1)
 (assq 'b e)                             ⇒  (b 2)
