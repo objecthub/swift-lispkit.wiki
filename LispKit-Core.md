@@ -1,0 +1,465 @@
+## Basic primitives
+
+**(procedure? _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Returns `#t` if _obj_ is a procedure. Otherwise, it returns `#f`.
+
+**(eval _expr env_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+If _expr_ is an expression, it is evaluated in the specified environment and its values are returned. If it is a definition, the specified identifiers are defined in the specified environment, provided the environment is not immutable.
+
+**(apply _proc arg1 ... args_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+The `apply` procedure calls _proc_ with the elements of the list `(append (list arg1 ...) args)` as the actual arguments.
+
+**(equal? _obj1 obj2_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+The `equal?` procedure, when applied to pairs, vectors, strings and bytevectors, recursively compares them, returning `#t` when the unfoldings of its arguments into possibly infinite trees are equal (in the sense of `equal?`) as ordered trees, and `#f` otherwise. It returns the same as `eqv?` when applied to booleans, symbols, numbers, characters, ports, procedures, and the empty list. If two objects are `eqv?`, they must be `equal?` as well. In all other cases, `equal?` may return either `#t` or `#f`. Even if its arguments are circular data structures, `equal?` must always terminate. As a rule of thumb, objects are generally `equal?` if they print the same.
+
+**(eqv? _obj1 obj2_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+The `eqv?` procedure defines a useful equivalence relation on objects. It returns `#t` if _obj1_ and _obj2_ are regarded as the same object.
+
+**(eq? _obj1 obj2_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+The `eq?` procedure is similar to `eqv?` except that in some cases it is capable of discerning distinctions finer than those detectable by `eqv?`. It always returns `#f` when `eqv?` also would, but returns `#f` in some cases where `eqv?` would return `#t`. On symbols, booleans, the empty list, pairs, and records, and also on non-empty strings, vectors, and bytevectors, `eq?` and `eqv?` are guaranteed to have the same behavior.
+
+**(quote _datum_)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+`(quote` _datum_`)` evaluates to _datum_. _datum_ can be any external representation of a LispKit object. This notation is used to include literal constants in LispKit code. `(quote` _datum_`)` can be abbreviated as ’_datum_. The two notations are equivalent in all respects. Numerical constants, string constants, character constants, vector constants, bytevector constants, and boolean constants evaluate to themselves. They need not be quoted.
+
+**(quasiquote _template_)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+Quasiquote expressions are useful for constructing a list or vector structure when some but not all of the desired structure is known in advance. If no commas appear within _template_, the result of evaluating `(quasiquote` _template_`)` is equivalent to the result of evaluating `(quote` _template_`)`. If a comma appears within _template_, however, the expression following the comma is evaluated ("unquoted") and its result is inserted into the structure instead of the comma and the expression. If a comma appears followed without intervening whitespace by `@`, then it is an error if the following expression does not evaluate to a list; the opening and closing parentheses of the list are then "stripped away" and the elements of the list are inserted in place of the `,@` expression sequence. `,@` normally appears only within a list or vector.
+
+Quasiquote expressions can be nested. Substitutions are made only for unquoted components appearing at the same nesting level as the outermost quasiquote. The nesting level increases by one inside each successive quasiquotation, and decreases by one inside each unquotation. Comma corresponds to form `unquote`, `,@` corresponds to form `unquote-splicing`.
+
+**(lambda _(arg1 ...) expr ..._)** <span style="float:right;text-align:rigth;">[syntax]</span>  
+**(lambda _(arg1 ... . rest) expr ..._)**  
+**(lambda _rest expr ..._)**  
+
+A lambda expression evaluates to a procedure. The environment in effect when the lambda expression was evaluated is remembered as part of the procedure. When the procedure is later called with some actual arguments, the environment in which the lambda expression was evaluated will be extended by binding the variables in the formal argument list _arg1 ..._ to fresh locations, and the corresponding actual argument values will be stored in those locations. Next, the expressions in the body of the lambda expression will be evaluated sequentially in the extended environment. The results of the last expression in the body will be returned as the results of the procedure call.
+
+**(case-lambda _(formals expr ...) ..._)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+A case-lambda expression evaluates to a procedure that accepts a variable number of arguments and is lexically scoped in the same manner as a procedure resulting from a lambda expression. When the procedure is called, the first clause for which the arguments agree with _formals_ is selected, where agreement is specified as for _formals_ of a lambda expression. The variables of _formals_ are bound to fresh locations, the values of the arguments are stored in those locations, the expressions in the body are evaluated in the extended environment, and the results of the last expression in the body is returned as the results of the procedure call. It is an error for the arguments not to agree with _formals_ of any clause.
+
+Here is an example showing how to use `case-lambda` for defining a simple accumulator:
+
+```
+(define (make-accumulator n)
+  (case-lambda
+    (()  n)
+    ((m) (set! n (+ n m)) n)))
+(define a (make-accumulator 1))
+(a)                              ⇒ 1
+(a 5)                            ⇒ 6
+(a)                              ⇒ 6
+```
+
+## Definition primitives
+
+**(define _var expr_)** <span style="float:right;text-align:rigth;">[syntax]</span>  
+**(define (_f arg ..._) _expr_)**  
+
+At the outermost level of a program, a definition `(define` _var expr_`)` has essentially the same effect as the assignment expression `(set!` _var expr_`)` if variable _var_ is bound to a non-syntax value. However, if _var_ is not bound, or is a syntactic keyword, then the definition will bind _var_ to a new location before performing the assignment, whereas it would be an error to perform a `set!` on an unbound variable.
+
+The form `(define (`_f arg ..._`)` _expr_`)` defines a function _f_ with arguments _arg ..._ and body _expr_. It is equivalent to `(define` _f_ `(lambda (`_arg ..._`)` _expr_`))`.
+
+**(define-values (_var ..._) _expr_)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+`define-values` creates multiple definitions _var ..._ from a single expression _expr_ returning multiple values. It is allowed wherever `define` is allowed.
+
+_expr_ is evaluated, and the variables _var ..._ are bound to the return values in the same way that the formal arguments in a `lambda` expression are matched to the actual arguments in a procedure call.
+
+It is an error if a variable _var_ appears more than once in _var ..._.
+
+```
+(define-values (x y) (integer-sqrt 17))
+(list x y)                               ⇒ (4 1)
+```
+
+**(define-syntax _keyword transformer_)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+Syntax definitions have the form `(define-syntax` _keyword transformer_`)`. _keyword_ is an identifier, and _transformer_ is an instance of `syntax-rules`. Like variable definitions, syntax definitions can appear at the outermost level or nested within a body.
+
+If the `define-syntax` occurs at the outermost level, then the global syntactic environment is extended by binding the _keyword_ to the specified _transformer_, but previous expansions of any global binding for _keyword_ remain unchanged. Otherwise, it is an internal syntax definition, and is local to the "body" in which it is defined. Any use of a syntax keyword before its corresponding definition is an error. 
+
+Macros can expand into definitions in any context that permits them. However, it is an error for a definition to define an identifier whose binding has to be known in order to determine the meaning of the definition itself, or of any preceding definition that belongs to the same group of internal definitions. Similarly, it is an error for an internal definition to define an identifier whose binding has to be known in order to determine the boundary between the internal definitions and the expressions of the body it belongs to.
+
+Here is an example defining syntax for `while` loops. `while` evaluates the body of the loop as long as the predicate is true.
+
+```
+(define-syntax while
+  (syntax-rules ()
+    ((_ pred body ...)
+      (let loop () (when pred body ... (loop))))))
+```
+
+**(syntax-rules (_literal ..._) _rule ..._)** <span style="float:right;text-align:rigth;">[syntax]</span>  
+**(syntax-rules _ellipsis_ (_literal ..._) _rule ..._)**  
+
+A _transformer spec_ has one of the two forms listed above. It is an error if any of the _literal ..._, or the _ellipsis_ symbol in the second form, is not an identifier. It is also an error if syntax rules _rule_ are not of the form
+
+   - `(`_pattern template_`)`.
+
+The _pattern_ in a _rule_ is a list pattern whose first element is an identifier. In general, a _pattern_ is either an identifier, a constant, or one of the following:
+
+   - `(`_pattern ..._`)`
+   - `(`_pattern pattern ... . pattern_`)`
+   - `(`_pattern ... pattern ellipsis pattern ..._`) (`_pattern ... pattern ellipsis pattern ... . pattern_`)`
+   - `#(`_pattern ..._`)`
+   - `#(`_pattern ... pattern ellipsis pattern ..._`)`
+
+A _template_ is either an identifier, a constant, or one of the following:
+
+   - `(`_element ..._`)`
+   - `(`_element element ... . template_`) (`_ellipsis template_`)`
+   - `#(`_element ..._`)`
+
+where an _element_ is a _template_ optionally followed by an _ellipsis_. An _ellipsis_ is the identifier specified in the second form of `syntax-rules`, or the default identifier `...` (three consecutive periods) otherwise.
+
+Here is an example showcasing how `when` can be defined in terms of `if`:
+
+```
+(define-syntax when
+  (syntax-rules ()
+    ((_ c e ...)
+      (if c (begin e ...)))))
+```
+
+**(define-library (_name ..._) _declaration ..._)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+A library definition takes the following form: `(define-library (`_name ..._`)` _declaration ..._`)`. `(`_name ..._`)` is a list whose members are identifiers and exact non-negative integers. It is used to identify the library uniquely when importing from other programs or libraries. It is inadvisable, but not an error, for identifiers in library names to contain any of the characters `|, \, ?, *, <, ", :, >, +, [, ], /`.
+
+A _declaration_ is any of:
+
+   - `(export` _exportspec ..._`)`
+   - `(import` _importset ..._`)`
+   - `(begin` _statement ..._`)`
+   - `(include` _filename ..._`)`
+   - `(include-ci` _filename ..._`)`
+   - `(include-library-declarations` _filename ..._`)`
+   - `(cond-expand` _clause ..._`)`
+
+An export declaration specifies a list of identifiers which can be made visible to other libraries or programs. An _exportspec_ takes one of the following forms:
+
+   - _ident_
+   - `(rename` _ident1 ident2_`)`
+
+In an _exportspec_, an identifier _ident_ names a single binding defined within or imported into the library, where the external name for the export is the same as the name of the binding within the library. A `rename` spec exports the binding defined within or imported into the library and named by _ident1_ in each `(`_ident1 ident2_`)` pairing, using _ident2_ as the external name.
+
+An `import` declaration provides a way to import the identifiers exported by another library. It has the same syntax and semantics as an `import` declaration used in a program or at the read-eval-print loop.
+
+The `begin`, `include`, and `include-ci` declarations are used to specify the body of the library. They have the same syntax and semantics as the corresponding expression types.
+
+The `include-library-declarations` declaration is similar to `include` except that the contents of the file are spliced directly into the current library definition. This can be used, for example, to share the same `export` declaration among multiple libraries as a simple form of library interface.
+
+The `cond-expand` declaration has the same syntax and semantics as the `cond-expand` expression type, except that it expands to spliced-in library declarations rather than expressions enclosed in `begin`.
+
+**(set! _var expr_)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+Procedure `set!` is used to assign values to variables. _expr_ is evaluated, and the resulting value is stored in the location to which variable _var_ is bound. It is an error if _var_ is not bound either in some region enclosing the `set!` expression or else globally. The result of the `set!` expression is unspecified.
+
+## Importing definitions
+
+**(import _importset ..._)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+An `import` declaration provides a way to import identifiers exported by a library. Each _importset_ names a set of bindings from a library and possibly specifies local names for the imported bindings. It takes one of the following forms:
+
+   - _libraryname_
+   - `(only` _importset identifier ..._`)`
+   - `(except` _importset identifier ..._`)`
+   - `(prefix` _importset identifier_`⟩)`
+   - `(rename` _importset_ `(`_ifrom ito_`)` ...`)`
+
+In the first form, all of the identifiers in the named library’s export clauses are imported with the same names (or the exported names if exported with `rename`). The additional _importset_ forms modify this set as follows:
+
+   - `only` produces a subset of the given _importset_ including only the listed identifiers (after any renaming). It is an error if any of the listed identifiers are not found in the original set.
+   - `except` produces a subset of the given _importset_, excluding the listed identifiers (after any renaming). It is an error if any of the listed identifiers are not found in the original set.
+   - `rename` modifies the given _importset_, replacing each instance of _ifrom_ with _ito_. It is an error if any of the listed identifiers are not found in the original set.
+   - `prefix` automatically renames all identifiers in the given _importset_, prefixing each with the specified identifier.
+
+In a program or library declaration, it is an error to import the same identifier more than once with different bindings, or to redefine or mutate an imported binding with a definition or with `set!`, or to refer to an identifier before it is imported. However, a read-eval-print loop will permit these actions.
+
+## Delayed execution
+
+**(promise? _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+The `promise?` procedure returns `#t` if argument _obj_ is a promise, and `#f` otherwise.
+
+**(make-promise _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(eager _obj_)**  
+
+The `make-promise` procedure returns a promise which, when forced, will return _obj_. It is similar to `delay`, but does not delay its argument: it is a procedure rather than syntax. If _obj_ is already a promise, it is returned.
+
+`eager` represents the same procedure like `make-promise`.
+
+**(delay _expr_)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+The `delay` construct is used together with the procedure `force` to implement lazy evaluation or "call by need". `(delay expr)` returns an object called a promise which, at some point in the future, can be asked (by the `force` procedure) to evaluate _expr_, and deliver the resulting value.
+
+**(delay-force _expr_)** <span style="float:right;text-align:rigth;">[syntax]</span>  
+**(lazy _expr_)**  
+
+The expression `(delay-force expr)` is conceptually similar to `(delay (force expr))`, with the difference that forcing the result of `delay-force` will in effect result in a tail call to `(force expr)`, while forcing the result of `(delay (force expr))` might not. Thus iterative lazy algorithms that might result in a long series of chains of delay and force can be rewritten using `delay-force` to prevent consuming unbounded space during evaluation.
+
+`lazy` represents the same procedure like `delay-force`.
+
+**(force _promise_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+The `force` procedure forces the value of a promise created by `delay`, `delay-force`, or `make-promise`. If no value has been computed for the promise, then a value is computed and returned. The value of the promise must be cached (or "memoized") so that if it is forced a second time, the previously computed value is returned. Consequently, a delayed expression is evaluated using the parameter values and exception handler of the call to `force` which first requested its value. If _promise_ is not a promise, it may be returned unchanged.
+
+```
+(force (delay (+ 1 2)))        ⇒  3
+
+(let ((p (delay (+ 1 2))))
+  (list (force p) (force p)))  ⇒ (3 3)
+
+(define integers
+  (letrec ((next (lambda (n)
+                   (delay (cons n (next (+ n 1)))))))
+    (next 0)))
+(define head
+  (lambda (stream) (car (force stream))))
+(define tail
+  (lambda (stream) (cdr (force stream))))
+
+(head (tail (tail integers)))  ⇒  2
+```
+
+The following example is a mechanical transformation of a lazy stream-filtering algorithm into Scheme. Each call to a constructor is wrapped in `delay`, and each argument passed to a deconstructor is wrapped in `force`. The use of `(delay-force ...)` instead of `(delay (force ...))` around the body of the procedure ensures that an ever-growing sequence of pending promises does not exhaust available storage, because `force` will, in effect, force such sequences iteratively.
+
+```
+(define (stream-filter p? s)
+  (delay-force
+    (if (null? (force s))
+        (delay ’())
+        (let ((h (car (force s)))
+              (t (cdr (force s))))
+          (if (p? h)
+              (delay (cons h (stream-filter p? t)))
+              (stream-filter p? t))))))
+
+(head (tail (tail (stream-filter odd? integers))))  ⇒  5
+```
+
+The following examples are not intended to illustrate good programming style, as `delay`, `force`, and `delay-force` are mainly intended for programs written in the functional style. However, they do illustrate the property that only one value is computed for a promise, no matter how many times it is forced.
+
+```
+(define count 0)
+(define p
+  (delay (begin (set! count (+ count 1))
+                (if (> count x) count (force p)))))
+(define x 5)
+p                              ⇒  a promise
+(force p)                      ⇒  6
+p                              ⇒  a promise
+(begin (set! x 10) (force p))  ⇒  6
+```
+
+## Symbols
+
+**(symbol? _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Returns `#t` if _obj_ is a symbol, otherwise returns `#f`.
+
+**(gensym)** <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(gensym _str_)**  
+
+Returns a new (fresh) symbol whose name consists of prefix _str_ followed by a number. If _str_ is not provided, "g" is used as a prefix.
+
+**(symbol=? _sym ..._)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Returns `#t` if all the arguments are symbols and all have the same names in the sense of `string=?`.
+
+**(string->symbol _str_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Returns the symbol whose name is string _str_. This procedure can create symbols with names containing special characters that would require escaping when written, but does not interpret escapes in its input.
+
+**(symbol->string _sym_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Returns the name of symbol _sym_ as a string, but without adding escapes.
+
+## Booleans
+
+The standard boolean objects for true and false are written as `#t` and `#f`. Alternatively, they can be written `#true` and `#false`, respectively. What really matters, though, are the objects that the Scheme conditional expressions (`if`, `cond`, `and`, `or`, `when`, `unless`, `do`) treat as true or false. The phrase a "true value" (or sometimes just "true") means any object treated as true by the conditional expressions, and the phrase "a false value" (or "false") means any object treated as false by the conditional expressions.
+
+Of all the Scheme values, only `#f` counts as false in conditional expressions. All other Scheme values, including `#t`, count as true. Boolean literals evaluate to themselves, so they do not need to be quoted in programs.
+
+**(boolean? _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+The `boolean?` predicate returns `#t` if _obj_ is either `#t` or `#f` and returns `#f` otherwise.
+
+```
+(boolean? #f)    ⇒  #t
+(boolean? 0)     ⇒  #f
+(boolean? '())   ⇒  #f
+```
+
+**(boolean=? _obj1 obj2 ..._)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Returns `#t` if all the arguments are booleans and all are `#t` or all are `#f`.
+
+**(and _test ..._)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+The _test ..._ expressions are evaluated from left to right, and if any expression evaluates to `#f`, then `#f` is returned. Any remaining expressions are not evaluated. If all the expressions evaluate to true values, the values of the last expression are returned. If there are no expressions, then `#t` is returned.
+
+```
+(and (= 2 2) (> 2 1))  ⇒  #t
+(and (= 2 2) (< 2 1))  ⇒  #f
+(and 12 'c '(f g))     ⇒  (f g)
+(and)                  ⇒  #t
+```
+
+**(or _test ..._)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+The _test ..._ expressions are evaluated from left to right, and the value of the first expression that evaluates to a true value is returned. Any remaining expressions are not evaluated. If all expressions evaluate to `#f` or if there are no expressions, then `#f` is returned.
+
+```
+(or (= 2 2) (> 2 1))            ⇒  #t
+(or (= 2 2) (< 2 1))            ⇒  #t
+(or #f #f #f)                   ⇒  #f
+(or (memq 'b '(a b c)) (/ 3 0)) ⇒  (b c)
+```
+
+**(not _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+The `not` procedure returns `#t` if _obj_ is false, and returns `#f` otherwise.
+
+```
+(not #t)        ⇒  #f
+(not 3)         ⇒  #f
+(not (list 3))  ⇒  #f
+(not #f)        ⇒  #t
+(not '())       ⇒  #f
+(not (list))    ⇒  #f
+(not 'nil)      ⇒  #f
+```
+
+## Conditional & inclusion compilation
+
+**(cond-expand _ce-clause1 ce-clause2 ..._)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+The `cond-expand` expression type provides a way to statically expand different expressions depending on the implementation. A _ce-clause_ takes the following form:
+
+(_featurerequirement_ _expression ..._)
+
+The last clause can be an “else clause,” which has the form:
+
+(else _expression ..._)
+
+A _featurerequirement_ takes one of the following forms:
+  - _featureidentifier_
+  - `(library` _name_`)`
+  - `(and` _featurerequirement ..._`)`
+  - `(or` _featurerequirement ..._`)`
+  - `(not` _featurerequirement_`)`
+
+LispKit maintains a list of feature identifiers which are present, as well as a list of libraries which can be imported. The value of a _featurerequirement_ is determined by replacing each _featureidentifier_ and `(library` _name_`)` with `#t`, and all other feature identifiers and library names with `#f`, then evaluating the resulting expression as a Scheme boolean expression under the normal interpretation of `and`, `or`, and `not`.
+
+A `cond-expand` is then expanded by evaluating the _featurerequirements_ of successive _ce-clause_ in order until one of them returns `#t`. When a true clause is found, the corresponding _expression ..._ are expanded to a `begin`, and the remaining clauses are ignored. If none of the listed _featurerequirement_ evaluates to `#t`, then if there is an "else" clause, its _expression ..._ are included. Otherwise, the behavior of the `cond-expand` is unspecified. Unlike `cond`, `cond-expand` does not depend on the value of any variables. The exact features provided are defined by the implementation, its environment and host platform.
+
+LispKit supports the following _featureidentifier_:
+
+   - `lispkit`
+   - `r7rs`
+   - `ratios`
+   - `complex`
+   - `syntax-rules`
+   - `little-endian`
+   - `big-endian`
+   - `dynamic-loading`
+   - `modules`
+   - `32bit`
+   - `64bit`
+   - `macos`
+   - `macosx`
+   - `ios`
+   - `linux`
+   - `i386`
+   - `x86-64`
+   - `arm64`
+   - `arm`
+
+**(include _str1 str2 ..._)** <span style="float:right;text-align:rigth;">[syntax]</span>  
+**(include-ci _str1 str2 ..._)**  
+
+Both `include` and `include-ci` take one or more filenames expressed as string literals, apply an implementation-specific algorithm to find corresponding files, read the contents of the files in the specified order as if by repeated applications of read, and effectively replace the `include` or `include-ci` expression with a `begin` expression containing what was read from the files. The difference between the two is that `include-ci` reads each file as if it began with the `#!fold-case` directive, while `include` does not.
+
+## Multiple values
+
+**(values _obj ..._)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Delivers all of its arguments to its continuation. The `values` procedure might be defined as follows:
+
+```
+(define (values . things)
+  (call-with-current-continuation
+    (lambda (cont) (apply cont things))))
+```
+
+**(call-with-values _producer consumer_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Calls its _producer_ argument with no arguments and a continuation that, when passed some values, calls the _consumer_ procedure with those values as arguments. The continuation for the call to _consumer_ is the continuation of the call to `call-with-values`.
+
+```
+(call-with-values (lambda () (values 4 5))
+                  (lambda (a b) b))
+  ⇒  5
+(call-with-values * -)
+  ⇒  -1
+```
+
+## Environments
+
+**(environment? _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Returns #t if _obj_ is an environment. Otherwise, it returns #f.
+
+**(environment _list1 ..._)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+This procedure returns an environment that results by starting with an empty environment and then importing each list, considered as an import set, into it. The bindings of the environment represented by the specifier are immutable, as is the environment itself.
+
+**(scheme-report-environment _version_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+If _version_ is equal to 5, corresponding to R5RS, _scheme-report-environment_ returns an environment that contains only the bindings defined in the R5RS library.
+
+**(null-environment _version_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+If _version_ is equal to 5, corresponding to R5RS, the _null-environment_ procedure returns an environment that contains only the bindings for all syntactic keywords defined in the R5RS library.
+
+**(interaction-environment)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+This procedure returns a mutable environment which is the environment in which expressions entered by the user into a read-eval-print loop are evaluated. This is typically a superset of bindings from _(lispkit base)_.
+
+## Syntax errors
+
+**(syntax-error _message args ..._)** <span style="float:right;text-align:rigth;">[syntax]</span>
+
+`syntax-error` behaves similarly to `error` except that implementations with an expansion pass separate from evaluation should signal an error as soon as `syntax-error` is expanded. This can be used as a `syntax-rules` _template_ for a _pattern_ that is an invalid use of the macro, which can provide more descriptive error messages.
+
+_message_ is a string literal, and _args ..._ are arbitrary expressions providing additional information. Applications cannot count on being able to catch syntax errors with exception handlers or guards.
+
+```
+(define-syntax simple-let
+  (syntax-rules ()
+    ((_ (head ... ((x . y) val) . tail) body1 body2 ...)
+      (syntax-error "expected an identifier but got" (x . y)))
+    ((_ ((name val) ...) body1 body2 ...)
+      ((lambda (name ...) body1 body2 ...) val ...))))
+```
+
+## Utilities
+
+**(void)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Performs no operation and returns nothing. This is often useful as a placeholder or whenever a no-op statement is needed.
+
+**(void? _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Returns `#t` if _obj_ is the "void" value (i.e. no value); returns `#f` otherwise.
+
+**(identity _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+The identity function is always returning its argument _obj_.
