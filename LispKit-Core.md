@@ -46,7 +46,7 @@ A case-lambda expression evaluates to a procedure that accepts a variable number
 
 Here is an example showing how to use `case-lambda` for defining a simple accumulator:
 
-```
+```scheme
 (define (make-accumulator n)
   (case-lambda
     (()  n)
@@ -74,7 +74,7 @@ _expr_ is evaluated, and the variables _var ..._ are bound to the return values 
 
 It is an error if a variable _var_ appears more than once in _var ..._.
 
-```
+```scheme
 (define-values (x y) (integer-sqrt 17))
 (list x y)                               ⇒ (4 1)
 ```
@@ -89,7 +89,7 @@ Macros can expand into definitions in any context that permits them. However, it
 
 Here is an example defining syntax for `while` loops. `while` evaluates the body of the loop as long as the predicate is true.
 
-```
+```scheme
 (define-syntax while
   (syntax-rules ()
     ((_ pred body ...)
@@ -121,7 +121,7 @@ where an _element_ is a _template_ optionally followed by an _ellipsis_. An _ell
 
 Here is an example showcasing how `when` can be defined in terms of `if`:
 
-```
+```scheme
 (define-syntax when
   (syntax-rules ()
     ((_ c e ...)
@@ -210,7 +210,7 @@ The expression `(delay-force expr)` is conceptually similar to `(delay (force ex
 
 The `force` procedure forces the value of a promise created by `delay`, `delay-force`, or `make-promise`. If no value has been computed for the promise, then a value is computed and returned. The value of the promise must be cached (or "memoized") so that if it is forced a second time, the previously computed value is returned. Consequently, a delayed expression is evaluated using the parameter values and exception handler of the call to `force` which first requested its value. If _promise_ is not a promise, it may be returned unchanged.
 
-```
+```scheme
 (force (delay (+ 1 2)))        ⇒  3
 
 (let ((p (delay (+ 1 2))))
@@ -230,7 +230,7 @@ The `force` procedure forces the value of a promise created by `delay`, `delay-f
 
 The following example is a mechanical transformation of a lazy stream-filtering algorithm into Scheme. Each call to a constructor is wrapped in `delay`, and each argument passed to a deconstructor is wrapped in `force`. The use of `(delay-force ...)` instead of `(delay (force ...))` around the body of the procedure ensures that an ever-growing sequence of pending promises does not exhaust available storage, because `force` will, in effect, force such sequences iteratively.
 
-```
+```scheme
 (define (stream-filter p? s)
   (delay-force
     (if (null? (force s))
@@ -246,7 +246,7 @@ The following example is a mechanical transformation of a lazy stream-filtering 
 
 The following examples are not intended to illustrate good programming style, as `delay`, `force`, and `delay-force` are mainly intended for programs written in the functional style. However, they do illustrate the property that only one value is computed for a promise, no matter how many times it is forced.
 
-```
+```scheme
 (define count 0)
 (define p
   (delay (begin (set! count (+ count 1))
@@ -291,7 +291,7 @@ Of all the Scheme values, only `#f` counts as false in conditional expressions. 
 
 The `boolean?` predicate returns `#t` if _obj_ is either `#t` or `#f` and returns `#f` otherwise.
 
-```
+```scheme
 (boolean? #f)    ⇒  #t
 (boolean? 0)     ⇒  #f
 (boolean? '())   ⇒  #f
@@ -305,7 +305,7 @@ Returns `#t` if all the arguments are booleans and all are `#t` or all are `#f`.
 
 The _test ..._ expressions are evaluated from left to right, and if any expression evaluates to `#f`, then `#f` is returned. Any remaining expressions are not evaluated. If all the expressions evaluate to true values, the values of the last expression are returned. If there are no expressions, then `#t` is returned.
 
-```
+```scheme
 (and (= 2 2) (> 2 1))  ⇒  #t
 (and (= 2 2) (< 2 1))  ⇒  #f
 (and 12 'c '(f g))     ⇒  (f g)
@@ -316,7 +316,7 @@ The _test ..._ expressions are evaluated from left to right, and if any expressi
 
 The _test ..._ expressions are evaluated from left to right, and the value of the first expression that evaluates to a true value is returned. Any remaining expressions are not evaluated. If all expressions evaluate to `#f` or if there are no expressions, then `#f` is returned.
 
-```
+```scheme
 (or (= 2 2) (> 2 1))            ⇒  #t
 (or (= 2 2) (< 2 1))            ⇒  #t
 (or #f #f #f)                   ⇒  #f
@@ -327,7 +327,7 @@ The _test ..._ expressions are evaluated from left to right, and the value of th
 
 The `not` procedure returns `#t` if _obj_ is false, and returns `#f` otherwise.
 
-```
+```scheme
 (not #t)        ⇒  #f
 (not 3)         ⇒  #f
 (not (list 3))  ⇒  #f
@@ -393,7 +393,7 @@ Both `include` and `include-ci` take one or more filenames expressed as string l
 
 Delivers all of its arguments to its continuation. The `values` procedure might be defined as follows:
 
-```
+```scheme
 (define (values . things)
   (call-with-current-continuation
     (lambda (cont) (apply cont things))))
@@ -403,7 +403,7 @@ Delivers all of its arguments to its continuation. The `values` procedure might 
 
 Calls its _producer_ argument with no arguments and a continuation that, when passed some values, calls the _consumer_ procedure with those values as arguments. The continuation for the call to _consumer_ is the continuation of the call to `call-with-values`.
 
-```
+```scheme
 (call-with-values (lambda () (values 4 5))
                   (lambda (a b) b))
   ⇒  5
@@ -441,7 +441,7 @@ This procedure returns a mutable environment which is the environment in which e
 
 _message_ is a string literal, and _args ..._ are arbitrary expressions providing additional information. Applications cannot count on being able to catch syntax errors with exception handlers or guards.
 
-```
+```scheme
 (define-syntax simple-let
   (syntax-rules ()
     ((_ (head ... ((x . y) val) . tail) body1 body2 ...)
