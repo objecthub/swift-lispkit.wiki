@@ -39,6 +39,8 @@ is equivalent to
 (a . (b . (c . d)))
 ```
 
+***
+
 ## Basic constructors and procedures
 
 **(cons _x y_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -121,6 +123,8 @@ Returns the length of list _xs_.
 (length ’())               ⇒  0
 ```
 
+***
+
 ## Predicates
 
 **(pair? _obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -142,6 +146,8 @@ Applies the predicate _pred_ across the lists _xs ..._, returning `#t` if the pr
 **(any? _pred xs ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Applies the predicate _pred_ across the lists _xs ..._, returning `#t` if the predicate returns `#t` for at least one application. If there are _n_ list arguments _xs1 ... xsn_, then _pred_ must be a procedure taking _n_ arguments and returning a single value, interpreted as a boolean. If an application of _pred_ returns _#t_, then `any?` returns `#t` immediately without applying _pred_ further anymore.
+
+***
 
 ## Composing and transforming lists
 
@@ -198,7 +204,7 @@ Partitions the elements of list _xs_ with predicate _pred_ returning two values:
 
 **(map _f xs ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-The map procedure applies procedure _proc_ element-wise to the elements of the lists _xs ..._ and returns a list of the results, in order. If more than one list is given and not all lists have the same length, map terminates when the shortest list runs out. The dynamic order in which _proc_ is applied to the elements of the lists is unspecified.
+The `map` procedure applies procedure _proc_ element-wise to the elements of the lists _xs ..._ and returns a list of the results, in order. If more than one list is given and not all lists have the same length, map terminates when the shortest list runs out. The dynamic order in which _proc_ is applied to the elements of the lists is unspecified.
 
 It is an error if _proc_ does not accept as many arguments as there
 are lists _xs ..._ and return a single value.
@@ -214,6 +220,30 @@ are lists _xs ..._ and return a single value.
   (map (lambda (ignored)
          (set! count (+ count 1)) count)
        '(a b)))                             ⇒  (1 2)
+```
+
+**(append-map _f xs ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Maps _f_ over the elements of the lists _xs ..._, just as in function `map`. However, the results of the applications are appended together to determine the final result. `append-map` uses `append` to append the results together. The dynamic order in which the various applications of _f_ are made is not specified. At least one of the list arguments _xs ..._ must be finite.
+
+This is equivalent to `(apply append (map f xs ...))`.
+
+```scheme
+(append-map!
+  (lambda (x)
+    (list x (- x))) '(1 3 8))
+⇒ (1 -1 3 -3 8 -8)
+```
+
+**(filter-map _f xs ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+This function works like `map`, but only values differently from `#f` are being included in the resulting list. The dynamic order in which the various applications of _f_ are made is not specified. At least one of the list arguments _xs ..._ must be finite.
+
+```scheme
+(filter-map
+  (lambda (x)
+    (and (number? x) (* x x))) '(a 1 b 3 c 7))
+⇒ (1 9 49)
 ```
 
 **(for-each _f xs ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
