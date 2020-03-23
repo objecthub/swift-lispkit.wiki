@@ -17,6 +17,33 @@ Unless otherwise noted in the specification of a procedure, procedures always re
 
 Library `(lispkit char-set)` supports both mutable as well as immutable character sets. Character sets are assumed to be mutable unless they are explicitly specified to be immutable.
 
+***
+
+## Constants
+
+**char-set:lower-case** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[constant]</span>   
+**char-set:upper-case**  
+**char-set:title-case**  
+**char-set:letter**  
+**char-set:digit**  
+**char-set:letter+digit**  
+**char-set:graphic**  
+**char-set:printing**  
+**char-set:whitespace**  
+**char-set:newlines**  
+**char-set:iso-control**  
+**char-set:punctuation**  
+**char-set:symbol**  
+**char-set:hex-digit**  
+**char-set:blank**  
+**char-set:ascii**  
+**char-set:empty**  
+**char-set:full**  
+
+Library `(lispkit char-set)` predefines these frequently used immutable character sets.
+
+Note that there may be characters in `char-set:letter` that are neither upper or lower case. The `char-set:whitespaces` character set contains whitespace and newline characters. `char-set:blanks` only contains whitespace (i.e. "blank") characters. `char-set:newlines` only contains newline characters.
+
 ## Predicates
 
 **(char-set? _obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -90,6 +117,8 @@ If character set _base-cs_ is provided, the characters of _base-cs_ are included
 
 Coerces object _x_ into a character set. _x_ may be a string, character or character set. A string is converted to the set of its constituent characters; a character is converted to a singleton character set; a character set is returned as is. This procedure is intended for use by other procedures that want to provide "user-friendly", wide-spectrum interfaces to their clients.
 
+***
+
 ## Querying character sets
 
 **(char-set-size _cs_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -112,6 +141,8 @@ This procedure returns a string containing the characters of character set _cs_.
 **(char-set-hash _cs bound_)**  
 
 Compute a hash value for the character set _cs_. _bound_ is a non-negative exact integer specifying the range of the hash function. A positive value restricts the return value to the range _[0, bound)_. If _bound_ is either zero or not given, a default value is used, chosen to be as large as it is efficiently practical.
+
+***
 
 ## Character set algebra
 
@@ -146,6 +177,13 @@ Boundary cases:
 
 `char-set-diff+intersection` returns both the difference and the intersection of the arguments, i.e. it partitions its first parameter. It is equivalent to `(values (char-set-difference cs1 cs2 ...) (char-set-intersection cs1 (char-set-union cs2 ...)))` but can be implemented more efficiently.
 
+**(char-set-filter _pred cs_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(char-set-filter _pred cs base-cs_)**   
+
+Returns a new character set containing every character _c_ in _cs_ such that _(pred c)_ returns `#t`. If character set _base-cs_ is provided, the characters specified by _pred_ are added to a copy of it.
+
+***
+
 ## Mutating character sets
 
 **(char-set-adjoin! _cs char ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -168,6 +206,10 @@ Complement the character set _cs_ by including all characters that were not cont
 
 These are update variants of the set-algebra functions mutating the first character set _cs1_ instead of creating a new one. `char-set-diff+intersection!` will perform a side-effect on both of its two required parameters _cs1_ and _cs2_.
 
+**(char-set-filter! _pred cs base-cs_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Adds every character _c_ in _cs_ for which _(pred c)_ returns `#t` to the given character set `base-cs`.
+
 **(list->char-set! _char-list base-cs_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Add the characters from the character list _char-list_ to character set _base-cs_ and return the mutated character set _base-cs_.
@@ -188,6 +230,8 @@ This is a fundamental constructor for character sets.
   - _g_ is used to generate a series of "seed" values from the initial seed: seed, (g seed), (g2 seed), (g3 seed), ...
   - _p_ tells us when to stop by returning `#t` when applied to one of these seed values.
   - _f_ maps each seed value to a character. These characters are added to the base character set _base-cs_ to form the result. `char-set-unfold!` adds the characters by mutating _base-cs_ as a side effect.
+
+***
 
 ## Iterating over character sets
 
