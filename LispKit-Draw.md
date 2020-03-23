@@ -2,6 +2,7 @@ Library `(lispkit draw)` an API for creating *drawings*. A drawing is defined in
 
 Both drawings and shapes are based on a coordinate system whose zero point is in the upper left corner of a plane. The x and y axis extend to the right and down. Coordinates and dimensions are always expressed in terms of floating-point numbers.
 
+
 ## Drawings
 
 Drawings are mutable objects created via `make-drawing`. The functions listed in this section change the state of a drawing object and they persist drawing instructions defining the drawing. For most functions, the drawing is an optional argument. If it is not provided, the function applies to the drawing provided by the `current-drawing` parammeter object.
@@ -116,6 +117,22 @@ Fills an ellipse given by rectangular _rect_ with the current _fill color_ in th
 
 Draws string _str_ at _location_ in the given font and color in the drawing specified by argument _drawing_ or parameter object `current-drawing` if _drawing_ is not provided. _location_ is either the left, top-most point at which the string is drawn, or it is a rect specifying a bounding box. _color_ specifies the text color. If it is not provided, the text is drawn in black.
 
+**(text-size _text_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(text-size _text font_)**  
+**(text-size _text font dimensions_)**  
+
+Returns a size object describing the width and height needed to draw string _html_ using _font_ in a space constrained by _dimensions_. _dimensions_ is either a size object specifying the maximum width and height, or it is a number constraining the width only, assuming infinite hight. If _dimensions_ is omitted, the maximum width and height is infinity.
+
+**(draw-html _html location_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(draw-html _html location drawing_)**  
+
+Draws a string _html_ containing HTML source code at _location_ in the drawing specified by argument _drawing_ or parameter object `current-drawing` if _drawing_ is not provided. _location_ is either the left, top-most point at which the HTML is drawn, or it is a rect specifying a bounding box.
+
+**(html-size _html_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(html-size _html dimensions_)**  
+
+Returns a size object describing the width and height needed to render the HTML in string _html_ in a space constrained by _dimensions_. _dimensions_ is either a size object specifying the maximum width and height, or it is a number constraining the width only, assuming infinite hight. If _dimensions_ is omitted, the maximum width and height is infinity.
+
 **(draw-image _image location_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(draw-image _image location opacity_)**  
 **(draw-image _image location opacity composition_)**  
@@ -176,7 +193,6 @@ Binds parameter object `current-drawing` to _drawing_ and executes the body stat
 
 This form is used in the context of drawing into `current-drawing`. It enables the transformation _tf_, executes the statements in the body and disables the transformation again. 
 
-***
 
 ## Shapes
 
@@ -294,7 +310,6 @@ Creates a new empty shape, binds parameter object `current-shape` to it and exec
 
 Binds parameter object `current-shape` to _shape_ and executes the body statements in the dynamic scope of this binding. This special form returns the result of the last statement in the body.
 
-***
 
 ## Images
 
@@ -307,6 +322,17 @@ Returns `#t` if _obj_ is an image. Otherwise, it returns `#f`.
 **(load-image _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Loads an image from the file at _path_ and returns the corresponding image object.
+
+**(load-image-asset _path type_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(load-image-asset _path type dir_)**   
+
+Loads an image from the file at the given relative file _path_ and returns the corresponding image object. _type_ refers to the default suffix of the file to load (e.g. `"png"` for PNG images).  
+
+`load-image-asset` constructs a relative file path in the following way (assuming _path_ does not have a suffix already):
+
+&nbsp;&nbsp;&nbsp;_dir/path.type_
+
+where _dir_ is `"Images"` if it is not provided as a parameter. It then searches the asset paths in their given order for a file matching this relative file path. Once the first matching file is found, the file is loaded as an image file and the image gets returned by `load-image-asset`. It is an error if no matching image was found.
 
 **(image-size _image_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
@@ -324,7 +350,6 @@ Creates a new bitmap-based image by drawing the object _drawing_ into an empty b
 
 Saves a given bitmap-based image _bitmap_ in a file at filepath _path_. _format_ is a symbol specifying the image file format. Supported are: `png`, `jpg`, `gif`, `bmp`, and `tiff`.
 
-***
 
 ## Transformations
 
@@ -363,20 +388,25 @@ Returns a transformation for scaling the coordinate system by _dx_ and _dy_. If 
 
 Returns a transformation for rotating the coordinate system by _angle_ (in radians). If transformation _tf_ is provided, the rotation transformation extends _tf_.
 
-***
 
 ## Colors
 
 Colors are immutable objects defining colors in terms of four components: red, green, blue and alpha. Library `(lispkit draw)` currently only supports RGB color spaces.
 
+`(lispkit draw)` supports the concept of _color lists_ on _macOS_. A color list is provided as a `.plist` file and stored in the "ColorLists" asset directory of LispKit. It maps color names expressed as symbols to color values. Color lists need to be loaded explicitly via procedure `load-color-list`.
+
 **(color? _obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns `#t` if _obj_ is a color. Otherwise, it returns `#f`.
 
-**(color _r g b_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(color _spec_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(color _name clist_)**  
+**(color _r g b_)**  
 **(color _r g b alpha_)**  
 
-Returns a new color object for the given color components _r, g, b,_ and _alpha_. _alpha_ determines the transparency of the color (0.0 = fully transparent, 1.0 = no transparency). The default value for _alpha_ is 1.0.
+This procedure returns new color objects. If _spec_ is provided, it either is a string containing a color description in hex format, or it is a symbol referring to the name of a color in the default color list `(White Yellow Red Purple Orange Magenta Green Cyan Brown Blue Black)`. If a different color list should be used, its name can be specified via string _clist_. Procedure `(available-color-lists)` returns a list of all available color lists. If the color is specified via a hex string, the following formats can be used: `"ccc"`, `"#ccc"`, `"rrggbb"`, and `"#rrggbb"`.
+
+The color can also be specified using color components _r, g, b,_ and _alpha_. _alpha_ determines the transparency of the color (0.0 = fully transparent, 1.0 = no transparency). The default value for _alpha_ is 1.0.
 
 **(color-red _color_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
@@ -394,6 +424,15 @@ Returns the blue color component of _color_.
 
 Returns the alpha color component of _color_.
 
+**(color->hex _color_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns a representation of the given _color_ in hex form as a string.
+
+```scheme
+(color->hex (color 1.0 0.5 0.1))  ⇒  "#FF801A"
+(color->hex (color "#6AF"))       ⇒  "#66AAFF"
+```
+
 **black** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[object]</span>  
 **gray**
 **white**
@@ -404,7 +443,28 @@ Returns the alpha color component of _color_.
 
 Predefined color objects.
 
-***
+**(available-color-lists)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns a list of available color lists. The LispKit installation guarantees that there is at least color list "HTML" containing all named colors from the HTML 5 specification.
+
+```scheme
+(available-color-lists)
+⇒  ("HTML" "Web Safe Colors" "Crayons" "System" "Apple")
+```
+
+**(load-color-list _name path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Loads a new color list stored as a `.plist` file in the assets directory of LispKit at the given file _path_ (which can also refer to color lists outside of the assets directory via absolute file paths). _name_ is a string which specifies the name of the color list. It is added to the list of available colors if loading of the color list was successful. `load-color-list` returns `#t` if the color list could be successfully loaded, `#f` otherwise.
+
+**(available-colors _clist_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns a list of color identifiers supported by the given color list. _clist_ is a string specifying the name of the color list.
+
+```scheme
+(available-colors "HTML")
+⇒  (YellowGreen Yellow WhiteSmoke White Wheat Violet Turquoise Tomato Thistle Teal Tan SteelBlue Snow SlateGrey SlateGray SlateBlue SkyBlue Silver Sienna SeaShell SeaGreen SandyBrown Salmon SaddleBrown RoyalBlue RosyBrown Red RebeccaPurple Purple PowderBlue Plum Pink Peru PeachPuff PapayaWhip PaleVioletRed PaleTurquoise PaleGreen PaleGoldenRod Orchid OrangeRed Orange OliveDrab Olive OldLace Navy NavajoWhite Moccasin MistyRose MintCream MidnightBlue MediumVioletRed MediumTurquoise MediumSpringGreen MediumSlateBlue MediumSeaGreen MediumPurple MediumOrchid MediumBlue MediumAquaMarine Maroon Magenta Linen LimeGreen Lime LightYellow LightSteelBlue LightSlateGrey LightSlateGray LightSkyBlue LightSeaGreen LightSalmon LightPink LightGrey LightGreen LightGray LightGoldenRodYellow LightCyan LightCoral LightBlue LemonChiffon LawnGreen LavenderBlush Lavender Khaki Ivory Indigo IndianRed HotPink HoneyDew Grey GreenYellow Green Gray GoldenRod Gold GhostWhite Gainsboro Fuchsia ForestGreen FloralWhite FireBrick DodgerBlue DimGrey DimGray DeepSkyBlue DeepPink DarkViolet DarkTurquoise DarkSlateGrey DarkSlateGray DarkSlateBlue DarkSeaGreen DarkSalmon DarkRed DarkOrchid DarkOrange DarkOliveGreen DarkMagenta DarkKhaki DarkGrey DarkGreen DarkGray DarkGoldenRod DarkCyan DarkBlue Cyan Crimson Cornsilk CornflowerBlue Coral Chocolate Chartreuse CadetBlue BurlyWood Brown BlueViolet Blue BlanchedAlmond Black Bisque Beige Azure Aquamarine Aqua AntiqueWhite AliceBlue)
+```
+
 
 ## Fonts
 
@@ -483,13 +543,6 @@ Returns all the available fonts that have matching font traits.
 
 Returns all the available font families, i.e. all font families for which there is at least one font installed.
 
-**(text-bounds _text_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-**(text-bounds _text font_)**  
-**(text-bounds _text font limits_)**  
-
-Returns a rect describing the boundaries of rendering the string _text_ in font _font_. _limits_ is an optional size describing the maximum width and height. If _limits_ is omitted, the maximum width and height is infinity. If _font_ is omitted, it is assumed that the font is the system font in the default system font size.
-
-***
 
 ## Points
 
@@ -519,7 +572,6 @@ Returns the y-coordinate for _point_.
 
 The _zero point_, i.e `(point 0.0 0.0)`.
 
-***
 
 ## Size
 
@@ -541,7 +593,14 @@ Returns the width for _size_.
 
 Returns the height for _size_.
 
-***
+**(increase-size _size dx dy_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns a new size object whose width is increased by _dx_ and whose height is increased by _dy_.
+
+**(scale-size _size factor_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns a new size object whose width and height is multiplied by _factor_.
+
 
 ## Rects
 
