@@ -4,8 +4,6 @@ A hashtable is a data structure that associates keys with values. Any object can
 
 The specification below uses the _hashtable_ parameter name for arguments that must be hashtables, and the _key_ parameter name for arguments that must be hashtable keys.
 
-***
-
 ## Constructors
 
 **(make-eq-hashtable)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -50,7 +48,9 @@ Returns a newly allocated mutable hashtable consisting of the mappings contained
 
 Returns a copy of _hashtable_. If the _mutable_ argument is provided and is true, the returned hashtable is mutable; otherwise it is immutable.
 
-***
+**(hashtable-empty-copy _hashtable_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns a new mutable hashtable that uses the same hash and equivalence functions like _hashtable_.
 
 ## Type tests
 
@@ -70,8 +70,6 @@ Returns `#t` if _obj_ is a hashtable which uses `eqv?` for comparing keys. Other
 
 Returns `#t` if _obj_ is a hashtable which uses `equal?` for comparing keys. Otherwise, it returns `#f`.
 
-***
-
 ## Inspection
 
 **(hashtable-equivalence-function _hashtable_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -79,14 +77,13 @@ Returns `#t` if _obj_ is a hashtable which uses `equal?` for comparing keys. Oth
 Returns the equivalence function used by _hashtable_ to compare keys. For hashtables created with `make-eq-hashtable`, `make-eqv-hashtable`, and `make-equal-hashtable`, returns `eq?`, `eqv?`, and `equal?` respectively.
 
 **(hashtable-hash-function _hashtable_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(hashtable-hash-function _hashtable force?_)**   
 
-Returns the hash function used by _hashtable_. For hashtables created by `make-eq-hashtable` and `make-eqv-hashtable`, `#f` is returned.
+Returns the hash function used by _hashtable_. For hashtables created by `make-eq-hashtable` and `make-eqv-hashtable`, `#f` is returned. This behavior can be disabled if boolean parameter _force?_ is being provided and set to `#t`. In this case, `hashtable-hash-function` will also return hash functions for `eq` and `eqv`-based hashtables.
 
 **(hashtable-mutable? _hashtable_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns `#t` if hashtable is mutable, otherwise `#f`.
-
-***
 
 ## Hash functions
 
@@ -115,8 +112,6 @@ Returns an integer hash value for _str_ based on its current characters, ignorin
 **(symbol-hash _sym_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns an integer hash value for symbol _sym_.
-
-***
 
 ## Procedures
 
@@ -207,8 +202,6 @@ Applies _proc_ to every association in _hashtable_. _proc_ should be a procedure
 **(hashtable-map! _proc hashtable_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Applies _proc_ to every association in _hashtable_. _proc_ should be a procedure accepting two values, a key and a corresponding value, and returning one value. This value and the key will replace the existing binding.
-
-***
 
 ## Composition
 
