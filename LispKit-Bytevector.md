@@ -4,7 +4,7 @@ The _length_ of a bytevector is the number of elements that it contains. The len
 
 Bytevectors are written using the notation `#u8(byte ...)`. For example, a bytevector of length 3 containing the byte 0 in element 0, the byte 10 in element 1, and the byte 5 in element 2 can be written as follows: `#u8(0 10 5)`. Bytevector constants are self-evaluating, so they do not need to be quoted.
 
-***
+## Basic
 
 **(bytevector? _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 
@@ -87,6 +87,8 @@ the concatenation of the elements in the given bytevectors.
   ⇒  #u8(0 1 2 3 4 5)
 ```
 
+## Advanced
+
 **(utf8->string _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 **(utf8->string _bytevector start_)**   
 **(utf8->string _bytevector start end_)**   
@@ -130,3 +132,15 @@ If is an error if _str_ between _start_ and _end_ is not a valid _Base64_-encode
 `bytevector-inflate` assumes _bytevector_ is encoded using the _Deflate_ data compression alogrithm between _start_ and _end_. The procedure returns a corresponding new decoded bytevector.
 
 If is an error if _bytevector_, between _start_ and _end_, is not encoded using _Deflate_. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
+
+## Input/Output
+
+**(read-binary-file _path_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+
+Reads the file at _path_ and stores its content in a new bytevector which gets returned by `read-binary-file`.
+
+**(write-binary-file _path bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(write-binary-file _path bytevector start_)**   
+**(write-binary-file _path bytevector start end_)**   
+
+Writes the bytes of _bytevector_ between _start_ and _end_ into a new binary file at _path_. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
