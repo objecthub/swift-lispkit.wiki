@@ -38,6 +38,8 @@ Returns the current dynamic environment represented as mutable hashtables.
 
 Sets the current dynamic environment to the given dynamic environment object. Dynamic environments are modeled as hashtables.
 
+***
+
 ## Continuations
 
 **(continuation? _obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -113,6 +115,8 @@ The effect of using a captured continuation to enter or exit the dynamic extent 
 
 Returns to the top-level of the read-eval-print loop with _obj_ as the result (or terminates the program with _obj_ as its return value).
 
+***
+
 ## Exceptions
 
 **(with-exception-handler _handler thunk_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -153,7 +157,11 @@ Please note that each _cond-clause_ is as in the specification of `cond`.
 
 **(make-error _message irrlist_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Returns a newly allocated error object consisting of _message_ as its error message and the list of irritants _irrlist_.
+Returns a newly allocated custom error object consisting of _message_ as its error message and the list of irritants _irrlist_.
+
+**(make-assertion-error _procname expr_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns a newly allocated assertion error object referring to a procedure of name _procname_ and an expression _expr_ which triggered the assertion. Assertion errors that were raised should never be caught as they indicate a violation of an invariant.
 
 **(raise _obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
@@ -186,6 +194,27 @@ Raises an exception as if by calling `raise` on a newly allocated error object w
         (else (error "null-list?: argument out of domain" l))))
 ```
 
+**(assertion _expr_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Raises an exception as if by calling `raise` on a newly allocated assertion error object encapsulating _expr_ as the expression which triggered the assertion failure and the current procedure's name. Assertion errors that are raised via `assertion` should never be caught as they indicate a violation of a critical invariant.
+
+```scheme
+(define (null-list? l)
+  (cond ((pair? l) #f)
+        ((null? l) #t)
+        (else (assertion '(list? l)))))
+```
+
+**(assert _expr0 expr1 ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[syntax]</span>  
+
+Executes _expr0_, _expr1_, ... in the given order and raises an assertion error as soon as the first expression is evaluating to `#f`. The raised assertion error encapsulates the expression that evaluated to `#f` and the name of the procedure in which the `assert` statement was placed.
+
+```scheme
+(define (drop-elements xs n)
+  (assert (list? xs) (fixnum? n) (not (negative? n)))
+  (if (or (null? xs) (zero? n)) xs (drop-elements (cdr xs) (fx1- n))))
+```
+
 **(error-object? _obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns `#t` if _obj_ is an error object, `#f` otherwise. Error objects are either implicitly created via `error` or they are created explicitly with procedure `make-error`.
@@ -209,6 +238,8 @@ This error type predicate returns `#t` if _obj_ is an error object raised by the
 **(file-error? _obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 This error type predicate returns `#t` if _obj_ is an error object raised by the inability to open an input or output port on a file; otherwise, it returns `#f`.
+
+***
 
 ## Exiting
 
