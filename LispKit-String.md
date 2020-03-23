@@ -15,7 +15,7 @@ The result is unspecified if any other character in a string occurs after a back
 
 Except for a line ending, any character outside of an escape sequence stands for itself in the string literal. A line ending which is preceded by a backslash expands to nothing and can be used to encode multi-line string literals.
 
-```scheme
+```
 (display "The word \"recursion\" has many meanings.")  ⇒
 The word "recursion" has many meanings.
 (display "Another example:\ntwo lines of text.")  ⇒
@@ -30,6 +30,8 @@ The length of a string is the number of characters, i.e. UTF-16 code units, that
 Some of the procedures that operate on strings ignore the difference between upper and lower case. The names of the versions that ignore case end with `-ci` (for “case insensitive”).
 
 LispKit only supports mutable strings.
+
+***
 
 ## Basic constructors and procedures
 
@@ -58,11 +60,17 @@ The `string-set!` procedure stores _char_ in element _k_ of string _str_. It is 
 
 Returns the number of characters in the given string _str_.
 
+***
+
 ## Predicates
 
 **(string? _obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns `#t` if _obj_ is a string; otherwise returns `#f`.
+
+**(string-empty? _str_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns `#t` if _str_ is an empty string, i.e. a string of length 0. Otherwise, `string-empty?` returns `#f`.
 
 **(string=? _str ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
@@ -102,6 +110,8 @@ Returns `#t` if string _str_ has string _sub_ as a prefix; returns `#f` otherwis
 
 Returns `#t` if string _str_ has string _sub_ as a suffix; returns `#f` otherwise.
 
+***
+
 ## Composing and extracting strings
 
 Many of the following procedures accept an optional _start_ and _end_ argument as their last two arguments. If both or one of these optional arguments are not provided, _start_ defaults to `0` and _end_ defaults to the length of the corresponding string.
@@ -122,8 +132,9 @@ formed from the characters of string _str_ beginning with index _start_ and endi
 Returns a newly allocated string whose characters are the concatenation of the characters in the given strings _str ..._.
 
 **(string-concatenate _list_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(string-concatenate _list sep_)**   
 
-Returns a newly allocated string whose characters are the concatenation of the characters in the strings contained in _list_. It is an error if _list_ is not a proper list containing only strings as elements.
+Returns a newly allocated string whose characters are the concatenation of the characters in the strings contained in _list_. _sep_ is either a character or string, which, if provided, is used as a separator between two strings that get concatenated. It is an error if _list_ is not a proper list containing only strings as elements.
 
 **(string-upcase _str_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(string-downcase _str_)**  
@@ -176,12 +187,26 @@ Procedure `string-pad-right` returns a newly allocated string created by padding
 
 Procedure `string-pad-left` returns a newly allocated string created by padding string _str_ at the beginning of the string with character _char_ until it is of length _k_. If _k_ is less than the length of string _str_, the resulting string gets truncated at length _k_ if boolean argument _force-length?_ is `#t`; otherwise, the string _str_ gets returned as is. 
 
-```scheme
+```
 (string-pad-left "scheme" #\space 8)    ⇒  "  scheme"
 (string-pad-left "scheme" #\x 4)        ⇒  "scheme"
 (string-pad-left "scheme" #\x 4 #t)     ⇒  "heme"
 (string-pad-left "scheme" "_" 10)       ⇒  "____scheme"
 ```
+
+**(string-pad-center _str char k_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(string-pad-center _str char k force-length?_)**
+
+Procedure `string-pad-center` returns a newly allocated string created by padding string _str_ at the beginning and end with character _char_ until it is of length _k_, such that _str_ is centered in the middle. If _k_ is less than the length of string _str_, the resulting string gets truncated at length _k_ if boolean argument _force-length?_ is `#t`; otherwise, the string _str_ gets returned as is. 
+
+```
+(string-pad-center "scheme" #\space 8)  ⇒  " scheme "
+(string-pad-center "scheme" #\x 4)      ⇒  "scheme"
+(string-pad-center "scheme" #\x 4 #t)   ⇒  "heme"
+(string-pad-center "scheme" "_" 10)     ⇒  "__scheme__"
+```
+
+***
 
 ## Manipulating strings
 
@@ -201,7 +226,11 @@ Replaces the first occurence of string _sub_ in string _str_ between indices _st
 **(string-insert! _str repl start_)**  
 **(string-insert! _str repl start end_)**  
 
-Replaces the part of string _str_ between index _start_ and _end_ with string _repl_.
+Replaces the part of string _str_ between index _start_ and _end_ with string _repl_. The default for _start_ is 0, for _end_ it is `(+ (string-length str) 1)`.
+
+**(string-append! _str other ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Appends the strings _other_, ... to mutable string _str_ in the given order.
 
 **(string-copy! _to at from_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(string-copy! _to at from start_)**  
@@ -214,6 +243,8 @@ Copies the characters of string _from_ between index _start_ and _end_ to string
 **(string-fill! _str fill start end_)**  
 
 The `string-fill!` procedure stores _fill_ in the elements of string _str_ between index _start_ and _end_. It is an error if _fill_ is not a character.
+
+***
 
 ## Iterating over strings
 
@@ -230,6 +261,8 @@ The `string-map` procedure applies procedure _proc_ element-wise to the characte
 
 The arguments to `string-for-each` are like the arguments to `string-map`, but `string-for-each` calls _proc_ for its side effects rather than for its values. Unlike `string-map`, `string-for-each` is guaranteed to call _proc_ on the characters of the strings in order from the first character to the last. If more than one string _str_ is given and not all strings have the same length, `string-for-each` terminates when the shortest string runs out. It is an error for _proc_ to mutate any of the strings. It is an error if _proc_ does not accept as many arguments as there are strings.
 
+***
+
 ## Converting strings
 
 **(string->list _str_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -237,3 +270,15 @@ The arguments to `string-for-each` are like the arguments to `string-map`, but `
 **(string->list _str start end_)**  
 
 The `string->list` procedure returns a list of the characters of string _str_ between _start_ and _end_ preserving the order of the characters.
+
+***
+
+## Input/Output
+
+**(read-file _path_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+
+Reads the text file at _path_ and stores its content in a newly allocated string which gets returned by `read-file`.
+
+**(write-file _path str_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+
+Writes the characters of string _str_ into a new text file at _path_. `write-file` returns `#t` if the file could be written successfully; otherwise `#f` is returned.
