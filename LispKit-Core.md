@@ -323,7 +323,7 @@ The _test ..._ expressions are evaluated from left to right, and the value of th
 (or (memq 'b '(a b c)) (/ 3 0)) ⇒  (b c)
 ```
 
-**(not _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+**(not _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 
 The `not` procedure returns `#t` if _obj_ is false, and returns `#f` otherwise.
 
@@ -337,7 +337,13 @@ The `not` procedure returns `#t` if _obj_ is false, and returns `#f` otherwise.
 (not 'nil)      ⇒  #f
 ```
 
-## Conditional & inclusion compilation
+**(opt _pred obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+
+The `opt` procedure returns `#t` if _obj_ is `#f`. If _obj_ is not `#f`, `opt` applies predicate _pred_ to _obj_ and returns the result of this function application.
+
+This function is useful to verify a given predicate _pred_ for an optional value _obj_.
+
+## Conditional and inclusion compilation
 
 **(cond-expand _ce-clause1 ce-clause2 ..._)** <span style="float:right;text-align:rigth;">[syntax]</span>
 
