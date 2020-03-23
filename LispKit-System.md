@@ -3,25 +3,63 @@
 **(load _filename_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(load _filename_ _environment_)**  
 
-`load` reads a source file specified by _filename_ and executes it in the given _environment_. If no environment is specified, the current _interaction environment_ is used, which can be accessed via `(interaction-environment)`. Execution of the file consists of reading expressions and definitions from the file and evaluating them sequentially in the environment. `load` returns the result of evaluating the last expression or definition from the file.
+`load` reads a source file specified by _filename_ and executes it in the given _environment_. If no environment is specified, the current _interaction environment_ is used, which can be accessed via `(interaction-environment)`. Execution of the file consists of reading expressions and definitions from the file, compiling them, and evaluating them sequentially in the environment. `load` returns the result of evaluating the last expression or definition from the file. During compilation, the special form `source-directory` can be used to access the directory in which the executed file is located.
 
 It is an error if _filename_ is not a string. If _filename_ is not an absolute file path, LispKit will try to find the file in a predefined set of directories, such as the default libraries search path. If no file suffixes are provided, the system is trying to determine the right suffix. For instance, `(load "Prelude")` will find the prelude file, determine its suffix and load and execute the file.
 
+
 ## File operations
 
-Files and directories are referenced by _paths_. Paths are strings consisting of directory names separated by character '/' optionally followed by a file name (if the path refers to a file). Paths are either _absolute_, if they start with character '/', or they are _relative_ to the _current directory_. LispKit supports ways to read and write files, inspect directories, get metadata about files (e.g. file sizes), etc.
+Files and directories are referenced by _paths_. Paths are strings consisting of directory names separated by character `'/'` optionally followed by a file name (if the path refers to a file). Paths are either _absolute_, if they start with character `'/'`, or they are _relative_ to some unspecified directory.
+
+If a relative path is used to refer to a concrete directory or file, e.g. in the API provided by library `(lispkit port)`, typically the path is interpreted as relative to the `current-directory`, unless specified otherwise.
+
+LispKit supports ways to read and write files, inspect directories, get metadata about files (e.g. file sizes), etc.
 
 **current-directory** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[parameter object]</span>  
 
 Defines the path referring to the _current directory_. Each LispKit virtual machine has its own current directory.
 
-**(file-path _path base_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**source-directory** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[syntax]</span>  
 
-Constructs a new file or directory path consisting of a base path _base_ and a relative file path _path_. Example: `(file-path "Photos/img01.jpg" "/Users/objecthub")` ⇒ `"/Users/objecthub/Photos/img01.jpg"`.
+Returns the directory in which the source file is located which is currently being compiled and executed. Typically, such source files are executed via procedure `load`.
+
+**(path _path comp ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Constructs a new relative file or directory path consisting of a relative (or absolute) base path _base_ and a number of path components _comp ..._. If it is not possible to coonstruct a valid path, this procedure returns `#f`.  
+Example: `(path "one" "two" "three.png")` ⇒ `"one/two/three.png"`
+
+**(parent-path _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns the parent path of _path_. The result is either a relative path if _path_ is relative, or the result is an absolute path. `parent-path` returns `#f` if _path_ is not a valid path.   
+Example: `(parent-path "one/two/three.png")` ⇒ `"one/two"`   
+`(parent-path "three.png")` ⇒ `"."`
+
+**(path-components _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns the individual components of a (relative or absolute) _path_ as a list of strings. Returns `#f` if _path_ is not a valid path.   
+Example: `(path-components "one/two/three.png")` ⇒ `("one" "two" "three.png")`
+
+**(file-path _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(file-path _path base_)**   
+
+Constructs a new absolute file or directory path consisting of a base path _base_ and a relative file path _path_.   
+Example: `(file-path "Photos/img01.jpg" "/Users/objecthub")` ⇒ `"/Users/objecthub/Photos/img01.jpg"`
+
+**(asset-file-path _name type_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(asset-file-path _name type dir_)**   
+
+Returns a new absolute file or directory path to a LispKit _asset_. An asset is identified via a file _name_, a file _type_, and an optional directory path _dir_. _name_, _type_, and _dir_ are all strings. An asset is a file which is located directly or indirectly in one of the asset directories part of the LispKit installation. An asset has a _type_, which is the default suffix of the file (e.g. `"png"` for PNG images). If _dir_ is provided, it is a relative path to a sub-directory within a matching asset directory.
+
+`asset-file-path` constructs a relative file path in the following way (assuming there is no existing file suffix already):
+
+&nbsp;&nbsp;&nbsp;_dir/name.type_
+
+It then searches the asset paths in their given order for a file matching this relative file path. Once the first matching file is found, an absolute file path for this file is returned by `asset-file-path`. If no valid (and existing) file is found, `asset-file-path` returns `#f`.
 
 **(parent-file-path _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-If _path_ refers to a file, then `parent-file-path` returns the directory in which this file is contained. If _path_ refers to a directory, then `parent-file-path` returns the directory in which this directory is contained.
+If _path_ refers to a file, then `parent-file-path` returns the directory in which this file is contained. If _path_ refers to a directory, then `parent-file-path` returns the directory in which this directory is contained. The result of _parent-file-path_ is always an absolute path.
 
 **(file-path-root? _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
@@ -93,6 +131,7 @@ Creates a directory with path _dirpath_. If the directory exists already or if i
 
 Opens the file specified by _filepath_ with the application _app_. _activate_ is a boolean argument. If it is `#t`, it will make _app_ the frontmost application after invoking it. If _app_ is not specified, the default application for the type of the file specified by _filepath_ is used. If _activate_ is not specified, it is assumed it is `#t`. `open-file` returns `#t` if it was possible to open the file, `#f` otherwise. Example: `(open-file "/Users/objecthub/main.swift" "TextEdit")`.
 
+
 ## Network operations
 
 **(open-url _url_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -117,6 +156,7 @@ Opens the given url in the default browser and makes the browser the frontmost a
  ("Server" . "GitHub.com"))
 #u8(10 10 60 33 68 79 67 84 89 80 69 32 104 116 109 108 62 10 60 104 116 109 108 32 108 97 110 103 61 34 101 110 34 62 10 32 32 60 104 101 97 100 62 10 32 32 32 32 60 109 101 116 97 32 99 104 97 114 115 101 116 61 34 117 116 102 ...)
 ```
+
 
 ## Time operations
 
@@ -145,6 +185,7 @@ Returns a fixnum representing the number of jiffies per SI second. Here is an ex
     (/ (- (current-jiffy) start) (jiffies-per-second))))
 ```
 
+
 ## Locales
 
 For handling locale-specific behavior, e.g. for formatting numbers and dates, library `(lispkit system)` defines a framework in which
@@ -157,7 +198,7 @@ Library `(lispkit system)` provides functions for returning all available region
 
 **(available-regions)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Returns a list of 2-letter region code identifiers (strings) for all available region.
+Returns a list of 2-letter region code identifiers (strings) for all available regions.
 
 **(region-name _ident_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(region-name _ident locale_)**  
@@ -185,9 +226,15 @@ Returns `#t` if the symbol _locale_ is identifying a locale supported by the ope
 **(locale _lang_)**  
 **(locale _lang country_)**  
 
-If no argument is provided `locale` returns the current locale which got configured by the user for the operation system. If argument _lang_ is provided, a locale representing _lang_ (and all countries for which _lang_ is supported) is returned. If both _lang_ and _country_ are provided, `locale` will return a symbol identifying the corresponding locale.
+If no argument is provided `locale` returns the current locale (symbol) which got configured by the user for the operation system. If the string argument _lang_ is provided, a locale representing _lang_ (and all countries for which _lang_ is supported) is returned. If both _lang_ and string _country_ are provided, `locale` will return a symbol identifying the corresponding locale.
 
 This function never fails if both _lang_ and _country_ are strings. It can be used for constructing locales that are not supported by the underlying operating system. This can be checked with function `available-locale?`.
+
+```scheme
+(locale)           ⇒  en_US
+(locale "de")      ⇒  de
+(locale "en" "GB") ⇒  en_GB
+```
 
 **(locale-region _locale_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
@@ -200,6 +247,7 @@ Returns the 2-letter language code string for the language targeted by the local
 **(locale-currency _locale_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns the 3-letter currency code string for the currency associated with the country targeted by _locale_. If _locale_ does not target a country, `locale-currency` returns `#f`.
+
 
 ## Execution environment
 
@@ -291,6 +339,7 @@ Returns information about the user specified via _username_ in form of a list. T
    6. Default shell (string)
 
 Here is an example showing the result for invocation `(user-data "objecthub")`: `(501 20 "objecthub" "Max Mustermann" "/Users/objecthub/" "/bin/bash")`.
+
 
 ## Scheme environment
 
