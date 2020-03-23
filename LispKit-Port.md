@@ -190,6 +190,26 @@ The given _url_ is opened for input as if by `open-input-url`, and the new input
 
 `call-with-input-url` creates a textual input port by opening the resource at _url_ for input as if by `open-input-url`. This port and _proc_ are then passed to a procedure equivalent to `call-with-port`. It is an error if _proc_ does not accept one argument.
 
+## Asset ports
+
+**(open-input-asset _name type_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(open-input-asset _name type dir_)**   
+
+This function can be used to open a textual LispKit asset file located in one of LispKit's asset paths. An asset is identified via a file _name_, a file _type_, and an optional directory path _dir_. _name_, _type_, and _dir_ are all strings. `open-input-asset` constructs a relative file path in the following way (assuming _name_ does not have a suffix already):
+
+&nbsp;&nbsp;&nbsp;_dir/name.type_
+
+It then searches the asset paths in their given order for a file matching this relative file path. Once the first matching file is found, the file is opened as a text file and a corresponding textual input port that is capable of reading data from the file is returned. It is an error if no matching asset is found.
+
+**(open-binary-input-asset _name type_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(open-binary-input-asset _name type dir_)**   
+
+This function can be used to open a binary LispKit asset file located in one of LispKit's asset paths. An asset is identified via a file _name_, a file _type_, and an optional directory path _dir_. _name_, _type_, and _dir_ are all strings. `open-input-asset` constructs a relative file path in the following way (assuming _name_ does not have a suffix already):
+
+&nbsp;&nbsp;&nbsp;_dir/name.type_
+
+It then searches the asset paths in their given order for a file matching this relative file path. Once the first matching file is found, the file is opened as a binary file and a corresponding binary input port that is capable of reading data from the file is returned. It is an error if no matching asset is found.
+
 ## Reading from ports
 
 If port is omitted from any input procedure, it defaults to the value returned by `(current-input-port)`. It is an error to attempt an input operation on a closed port.
