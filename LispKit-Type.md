@@ -1,5 +1,7 @@
 Library `(lispkit type)` provides a simple, lightweight type abstraction mechanism. It allows for creating new types at runtime that are disjoint from all existing types. The library provides two different types of APIs: a purely procedural API for type creation and management, as well as a declarative API. The procedural API does not have an explicit representation of types. The declarative API introduces extensible types which do have a runtime representation.
 
+***
+
 ## Usage of the procedural API
 
 New types are created with function `make-type`. `make-type` accepts one argument, which is a type label. The type label is an arbitrary value that is only used for debugging purposes. Typically, symbols are used as type labels.
@@ -59,6 +61,8 @@ The following function calls show that `interval-ref` fails with a type error if
     [error] not an instance of type interval: (1.0 . 1.0)
 ```
 
+***
+
 ## Usage of the declarative API
 
 The procedural API provides the most flexible way to define a new type in LispKit. On the other hand, this approach comes with two problems:
@@ -79,11 +83,11 @@ _name_ is a symbol and defines the name of the new type. _name?_ is a predicate 
 
 There are two forms to declare a function as part of `define-type`: one providing access to `self` directly, and one only providing access to the unwrapped data value:
 
-`((`_name-func self y ..._`)` _expr_ ...')'
+`((`_name-func self y ..._`)` _expr_ ...`)`
 
 provides access directly to _self_ (which is a value of type _name_), and
 
-`((`_name-func_ `(`_repr_`)` _y ..._`)` _expr_ ...')'
+`((`_name-func_ `(`_repr_`)` _y ..._`)` _expr_ ...`)`
 
 which provides access only to the unwrapped data `repr`.
 
@@ -156,6 +160,8 @@ ti  ⟾ #tagged-interval:((4.0 . 9.0) inclusive)
 
 This is also the reason why function `interval-tag` gets access to two unwrapped values, `bounds` and `tag`: one (`bounds`) corresponds to the value associated with type `interval`, and the other one (`tag`) corresponds to the value associated with type `tagged-interval`.
 
+***
+
 ## API
 
 **(make-type _type-label_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
@@ -176,8 +182,8 @@ Defines a new standalone type _name_ consisting of a type test predicate _name?_
 
 There are two ways to declare a function as part of `define-type`: one providing access to `self` directly, and one only providing access to the unwrapped data value:
 
-   - `((`_name-func self y ..._`)` _expr_ ...')' provides access directly to _self_ (which is a value of type _name_), and
-   - `((`_name-func_ `(`_repr_`)` _y ..._`)` _expr_ ...')' provides access only to the unwrapped data `repr`.
+   - `((`_name-func self y ..._`)` _expr_ ...`)` provides access directly to _self_ (which is a value of type _name_), and
+   - `((`_name-func_ `(`_repr_`)` _y ..._`)` _expr_ ...`)` provides access only to the unwrapped data `repr`.
 
 **(define-type (_name super_) _name?_ ((_make-name x ..._) _e ..._) _func_ ...)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[syntax]</span>  
 **(define-type (_name super_) _name?_ ((_make-name x ..._) _e ..._) _ref_ _func_ ...)**
@@ -186,8 +192,8 @@ This variant of `define-type` defines a new extensible type _name_ extending sup
 
 There are two ways to declare a function as part of `define-type`: one providing access to `self` directly, and one providing access to the unwrapped data values (one for each type in the supertype chain):
 
-   - `((`_name-func self y ..._`)` _expr_ ...')' provides access directly to _self_ (which is a value of type _name_), and
-   - `((`_name-func_ `(`_repr_ ...`)` _y ..._`)` _expr_ ...')' provides access only to the unwrapped data values `repr`.
+   - `((`_name-func self y ..._`)` _expr_ ...`)` provides access directly to _self_ (which is a value of type _name_), and
+   - `((`_name-func_ `(`_repr_ ...`)` _y ..._`)` _expr_ ...`)` provides access only to the unwrapped data values `repr`.
 
 Constructors of extended types return multiple values: all the parameters for a super-constructor call and one additional value (the last value) representing the data provided by the extended type.
 
