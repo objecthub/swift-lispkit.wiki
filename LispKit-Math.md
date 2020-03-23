@@ -77,7 +77,7 @@ Returns `#t` if object _obj_ is a complex floating-point number.
 
 These numerical predicates provide tests for the exactness of a quantity. For any Scheme number, precisely one of `exact?` and `inexact?` is true.
 
-```
+```scheme
 (exact? 3.0)    ⇒  #f
 (exact? #e3.0)  ⇒  #t
 (inexact? 3.)   ⇒  #t
@@ -87,7 +87,7 @@ These numerical predicates provide tests for the exactness of a quantity. For an
 
 Returns `#t` if _obj_ is both exact and an integer; otherwise returns `#f`.
 
-```
+```scheme
 (exact-integer? 32)    ⇒  #t
 (exact-integer? 32.0)  ⇒  #f
 (exact-integer? 32/5)  ⇒  #f
@@ -166,7 +166,7 @@ Procedure `approximate` approximates floating-point number _x_ returning a ratio
 
 **(rationalize _x y_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 
-The `rationalize` procedure returns the simplest rational number differing from _x_ by no more than _y_. A rational number _r1_ is simpler than another rational number _r2_ if _r1 = p1/q1_ and _r2 = p2/q2_ (in lowest terms) and |p1| ≤ |p2| and |q1| ≤ |q2|. Thus `3/5` is simpler than `4/7`. Although not all rationals are comparable in this ordering (consider `2/7` and `3/5`), any interval contains a rational number that is simpler than every other rational number in that interval (the simpler `2/5` lies between `2/7` and `3/5`). Note that `0 = 0/1` is the simplest rational of all.
+The `rationalize` procedure returns the simplest rational number differing from _x_ by no more than _y_. A rational number _r1_ is simpler than another rational number _r2_ if _r1 = p1/q1_ and _r2 = p2/q2_ (in lowest terms) and \|p1\| ≤ \|p2\| and \|q1\| ≤ \|q2\|. Thus `3/5` is simpler than `4/7`. Although not all rationals are comparable in this ordering (consider `2/7` and `3/5`), any interval contains a rational number that is simpler than every other rational number in that interval (the simpler `2/5` lies between `2/7` and `3/5`). Note that `0 = 0/1` is the simplest rational of all.
 
 ```scheme
 (rationalize (exact .3) 1/10)  ⇒  1/3
@@ -211,7 +211,7 @@ These procedures return the sum or product of their arguments.
 
 **(- _z_)** <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(- _z1 z2 ..._)**  
-**(/ _z)** 
+**(/ _z)**  
 **(/ _z1 z2 ..._)**  
 
 With two or more arguments, these procedures return the difference or quotient of their arguments, associating to the left. With one argument, however, they return the additive or multiplicative inverse of their argument.
@@ -315,7 +315,7 @@ The remainder `nr` is determined by the choice of integer `nq`: `nr = n1 − n2 
 
 For any of the operators, and for integers `n1` and `n2` with `n2` not equal to 0:
 
-```
+```scheme
 (= n1
    (+ (* n2 (truncate-quotient n1 n2))
             (truncate-remainder n1 n2)))
@@ -348,7 +348,7 @@ The remainder `nr` is determined by the choice of integer `nq`: `nr = n1 − n2 
 
 For any of the operators, and for integers `n1` and `n2` with `n2` not equal to 0:
 
-```
+```scheme
 (= n1
    (+ (* n2 (floor-quotient n1 n2))
             (floor-remainder n1 n2)))
@@ -435,7 +435,7 @@ The error case can occur only when _z_ is not a complex number or is a complex n
 
 Returns a number of the maximally precise representation expressed by the given string _str_. It is an error if _radix_ is not 2, 8, 10, or 16. If supplied, _radix_ is a default radix that will be overridden if an explicit radix prefix is present in string (e.g. `"#o177"`). If _radix_ is not supplied, then the default radix is 10. If string _str_ is not a syntactically valid notation for a number, or would result in a number that cannot be represented, then `string->number` returns `#f`. An error is never signaled due to the content of string.
 
-```swift
+```scheme
 (string->number "100")     ⇒  100
 (string->number "100" 16)  ⇒  256
 (string->number "1e2")     ⇒  100.0
@@ -523,7 +523,7 @@ _k_ must be non-negative, and _b_ must be either 0 or 1. The `copy-bit` procedur
 
 If _count > 0_, shifts integer _n_ left by _count_ bits; otherwise, shifts fixnum _n_ right by _count_ bits. In general, this procedure returns the result of the following computation: `(floor (* n (expt 2 count)))`.
 
-```swift
+```scheme
 (arithmetic-shift -6 -1)  ⇒  -3
 (arithmetic-shift -5 -1)  ⇒  -3
 (arithmetic-shift -4 -1)  ⇒  -2
@@ -611,6 +611,10 @@ This procedure computes a remainder similar to `(fxremainder n m)`, but when `(f
 (fxmodulo -13 -5) ⇒  -3
 ```
 
+**(fxsqrt _n_)** <span style="float:right;text-align:rigth;">[procedure]</span>
+
+Approximates the square root _s_ of fixnum _n_ such that _s_ is the biggest fixnum for which _s × s ≤ n_.
+
 **(fxnot _n_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 
 Returns the _bitwise-logical inverse_ for fixnum _n_.
@@ -676,7 +680,7 @@ Returns the result of arithmetically shifting _n_ to the left by _count_ bits. _
 Returns the result of arithmetically shifting _n_ to the right by _count_ bits. _count_ must be non-negative, and less than `(fixnum-width)`. `(fxarithmetic-shift-right n m)` behaves the same as `(fxarithmetic-shift n (fx- m))`.
 
 **(fxlogical-shift-right _n count_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
-**(fxlrshift _n count_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(fxlrshift _n count_)**   
 
 Returns the result of logically shifting _n_ to the right by _count_ bits. _count_ must be non-negative, and less than `(fixnum-width)`.
 
@@ -756,7 +760,7 @@ Returns the greatest possible fixnum. The current implementation of LispKit alwa
 
 ## Floating-point operations
 
-**(real->flonum _x)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(real->flonum _x_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
  
 Returns the best floating-point (flonum) representation of _x_.
 
