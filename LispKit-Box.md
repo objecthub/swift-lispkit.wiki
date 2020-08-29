@@ -1,4 +1,4 @@
-LispKit is a R7RS-compliant implementation with one exception: pairs are immutable. This library provides implementations of basic mutable data structures with reference semantics: mutable one-place buffers (also called _boxes_) and mutable pairs.
+LispKit is a R7RS-compliant implementation with one exception: pairs are immutable. This library provides implementations of basic mutable data structures with reference semantics: mutable multiple-place buffers (also called _boxes_) and mutable pairs.
 
 ## Boxes
 
