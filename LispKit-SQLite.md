@@ -11,7 +11,7 @@ Library `(lispkit sqlite)` exports procedure `open-database` for creating new da
 (define db (open-database "~/Desktop/TestDatabase.sqlite"))
 ```
 
-A new table can be created in database _db_ with the help of an SQL `CREATE TABLE` statement. SQL statements are defined as strings and compiled into statement objects via procedure `process-statement`.
+A new table can be created in database _db_ with the help of an SQL `CREATE TABLE` statement. SQL statements are defined as strings and compiled into statement objects via procedure `prepare-statement`. Procedure `process-statement` is used to execute statement objects.
 
 ```scheme
 (define stmt0
