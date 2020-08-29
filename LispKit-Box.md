@@ -6,24 +6,25 @@ LispKit is a R7RS-compliant implementation with one exception: pairs are immutab
 
 Returns `#t` if _obj_ is a box; `#f` otherwise.
 
-**(box _obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(box _obj ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Returns a new box object that contains _obj_.
+Returns a new box object that contains the objects _obj ..._.
 
 **(unbox _box_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Returns the current content of _box_. This procedure fails if _box_ is not referring to a box.
+Returns the current contents of _box_. If multiple values have been stored in the box, `unbox` will return multiple values. This procedure fails if _box_ is not referring to a box.
 
-**(set-box! _box obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(set-box! _box obj ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Sets the content of _box_ to _obj_. This procedure fails if _box_ is not referring to a box.
+Sets the content of _box_ to objects _obj ..._. This procedure fails if _box_ is not referring to a box.
 
 **(update-box! _box proc_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Invokes _proc_ with the content of _box_ and stores the result of this function invocation in _box_. `update-box!` is implemented like this:
-```
+
+```scheme
 (define (update-box! box proc)
-  (set-box! box (proc (unbox box))))
+  (set-box! box (apply-with-values proc (unbox box))))
 ```
 
 ## Mutable pairs
