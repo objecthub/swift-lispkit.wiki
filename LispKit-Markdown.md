@@ -28,6 +28,14 @@ At the top-level, a Markdown document consist of a list of _blocks_. The followi
       where (every? string? lines)
   (reference-def label dest title)
       where (and (string? label) (string? dest) (every? string? title))
+  (table header alignments rows)
+      where (and (every? markdown-text? header)
+                 (every? symbol? alignments)
+                 (every? (lambda (x) (every? markdown-text? x)) rows))
+  (definition-list defs)
+      where (every? (lambda (x)
+                      (and (markdown-text? (car x))
+                           (markdown-list? (cdr x)))) defs)
   (thematic-break))
 ```
 
@@ -41,11 +49,11 @@ At the top-level, a Markdown document consist of a list of _blocks_. The followi
       where (and (fixnum? num) (char? ch) (markdown-blocks? blocks)))
 ```
 
-The most frequent Markdown block type is a paragraph. `(paragraph text)` represents a single paragraph of text where _text_ refers to a list of inline text fragments of type `inline` (see below). `(heading level text)` defines a heading block for a heading of a given level, where _level_ is a number starting with 1 (up to 6). `(indented-code lines)` represents a code block consisting of a list of text lines each represented by a string. `(fenced-code lang lines)` is similar: it defines a code block with code expressed in the given language _lang_. `(html lines)` defines a HTML block consisting of the given lines of text. `(reference-def label dest title)` introduces a reference definition consisting of a given _label_, a destination URI _dest_, as well as a _title_ string. Finally, `(thematic-break)` introduces a thematic break block separating the previous and following blocks visually, often via a line.
+The most frequent Markdown block type is a paragraph. `(paragraph text)` represents a single paragraph of text where _text_ refers to a list of inline text fragments of type `inline` (see below). `(heading level text)` defines a heading block for a heading of a given level, where _level_ is a number starting with 1 (up to 6). `(indented-code lines)` represents a code block consisting of a list of text lines each represented by a string. `(fenced-code lang lines)` is similar: it defines a code block with code expressed in the given language _lang_. `(html lines)` defines a HTML block consisting of the given lines of text. `(reference-def label dest title)` introduces a reference definition consisting of a given _label_, a destination URI _dest_, as well as a _title_ string. `(table header alignments rows)` defines a table consisting of _headers_, a list of markdown text describing the header of each column, _alignments_, a list of symbols `l` (= left), `c` (= center), and `r` (= right), and _rows_, a list of lists of markdown text. `(definition-list defs)` represents a definition list where _defs_ refers to a list of definitions. A definition has the form `(name def ...)` where _name_ is markdown text defining a name, and _def_ is a bullet item using `:` as bullet character. Finally, `(thematic-break)` introduces a thematic break block separating the previous and following blocks visually, often via a line.
 
 ### Inline Text
 
-Text is represented as lists of inline text segments, each represented as an object of type `inline`. `inline` is defined as follows:
+Markdown text is represented as lists of inline text segments, each represented as an object of type `inline`. `inline` is defined as follows:
 
 ```scheme
 (define-datatype inline markdown-inline?
@@ -177,14 +185,31 @@ Returns `#t` if markdown documents _lhs_ and _rhs_ are equals; otherwise it retu
 
 Parses the text in Markdown format in _str_ and returns a representation of the abstract syntax using the algebraic datatypes `block`, `list-item`, and `inline`.
 
-**(markdown->html _md_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(markdown-\>html _md_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 
 Converts a Markdown document _md_ into HTML, represented in form of a string. _md_ needs to satisfy the _markdown?_ predicate. 
 
-**(text->string _text_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(blocks-\>html _bs_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(blocks-\>html _bs tight_)**   
+
+Converts a Markdown block or list of blocks _bs_ into HTML, represented in form of a string. _tight?_ is a boolean and should be set to true if the conversion should consider tight typesetting (see CommonMark specification for details).
+
+**(text-\>html _txt_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+
+Converts Markdown inline text or list of inline texts _txt_ into HTML, represented in form of a string.
+
+**(markdown-\>html-doc _md_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(markdown-\>html-doc _md style_)**  
+**(markdown-\>html-doc _md style codestyle_)**  
+**(markdown-\>html-doc _md style codestyle cblockstyle_)**  
+**(markdown-\>html-doc _md style codestyle cblockstyle colors_)**  
+
+Converts a Markdown document _md_ into a styled HTML document, represented in form of a string. _md_ needs to satisfy the _markdown?_ predicate. _style_ is a list with up to three elements: _(size font color)_. It specifies the default text style of the document. _size_ is the point size of the font, _font_ is a font name, and _color_ is a HTML color specification (e.g. `"#FF6789"`). _codestyle_ specifies the style of inline code in the same format. _colors_ is a list of HTML color specifications for the following document elements in this order: the border color of code blocks, the color of  blockquote "bars", the color of H1, H2, H3 and H4 headers.
+
+**(text-\>string _text_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 
 Converts given inline text _text_ into a string representation which encodes markup in _text_ using Markdown syntax. _text_ needs to satisfy the _markdown-text?_ predicate.
 
-**(text->raw-string _text_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(text-\>raw-string _text_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 
 Converts given inline text _text_ into a string representation ignoring markup in _text_. _text_ needs to satisfy the _markdown-text?_ predicate.
