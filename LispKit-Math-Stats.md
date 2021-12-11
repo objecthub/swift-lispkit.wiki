@@ -1,5 +1,3 @@
-# LispKit Math Stats
-
 Library `(lispkit math stats)` implements statistical utility functions. The functions compute summary values for collections of samples, and functions for managing sequences of samples. Most of the functions accept a list of real numbers corresponding to sample values.
 
 
