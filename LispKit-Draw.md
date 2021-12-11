@@ -1,4 +1,4 @@
-Library `(lispkit draw)` an API for creating *drawings*. A drawing is defined in terms of a sequence of instructions for drawing *shapes* and *images*. Drawings can be composed and saved as a PDF. It is also possible to draw a drawing into a *bitmap* and save it in formats like PNG, JPG, or TIFF. A *bitmap* is a special *image* that is not based on vector graphics.
+Library `(lispkit draw)` provides an API for creating *drawings*. A drawing is defined in terms of a sequence of instructions for drawing *shapes* and *images*. Drawings can be composed and saved as a PDF. It is also possible to draw a drawing into a *bitmap* and save it in formats like PNG, JPG, or TIFF. A *bitmap* is a special *image* that is not based on vector graphics.
 
 Both drawings and shapes are based on a coordinate system whose zero point is in the upper left corner of a plane. The x and y axis extend to the right and down. Coordinates and dimensions are always expressed in terms of floating-point numbers.
 
@@ -91,22 +91,22 @@ Fills _shape_ with a gradient in the drawing specified via argument _drawing_ or
 
 Draws a line between point _start_ and point _end_ in the drawing specified via argument _drawing_ or parameter object `current-drawing`, if _drawing_ is not provided. The line is drawn in the default _stroke width_ and the current _stroke color_.
 
-**(draw-rect _rect end_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(draw-rect _rect_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(draw-rect _rect drawing_)**  
 
 Draws a rectangular given by _rect_ in the drawing specified via argument _drawing_ or parameter object `current-drawing`, if _drawing_ is not provided. The rectangular is drawn in the default _stroke width_ and the current _stroke color_.
 
-**(fill-rect _rect end_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(fill-rect _rect_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(fill-rect _rect drawing_)**  
 
 Fills a rectangular given by _rect_ with the current _fill color_ in the drawing specified via argument _drawing_ or parameter object `current-drawing`, if _drawing_ is not provided.
 
-**(draw-ellipse _rect end_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(draw-ellipse _rect_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(draw-ellipse _rect drawing_)**  
 
 Draws an ellipse into the rectangular _rect_ in the drawing specified via argument _drawing_ or parameter object `current-drawing`, if _drawing_ is not provided. The ellipse is drawn in the default _stroke width_ and the current _stroke color_.
 
-**(fill-ellipse _rect end_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(fill-ellipse _rect_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(fill-ellipse _rect drawing_)**  
 
 Fills an ellipse given by rectangular _rect_ with the current _fill color_ in the drawing specified via argument _drawing_ or parameter object `current-drawing`, if _drawing_ is not provided.
@@ -313,7 +313,7 @@ Binds parameter object `current-shape` to _shape_ and executes the body statemen
 
 ## Images
 
-Images are immutable objects representing pictures of a fixed size. Images are either loaded from image files or they are created from drawings. Images are either vector-based or bitmap-based. The current image API only allows loading vector-based images from PDF files. Bitmap-based images, on the other hand, can be loaded from PNG, JPG, GIF, etc. image files or they are created by drawing a drawing object into an empty bitmap.
+Images are objects representing immutable pictures of mutable size and metadata. Images are either loaded from image files or they are created from drawings. Images are either vector-based or bitmap-based. The current image API only allows loading vector-based images from PDF files. Bitmap-based images, on the other hand, can be loaded from PNG, JPG, GIF, etc. image files or they are created by drawing a drawing object into an empty bitmap. Bitmap-based images optionally have mutable EXIF data.
 
 **(image? _obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
@@ -336,19 +336,118 @@ where _dir_ is `"Images"` if it is not provided as a parameter. It then searches
 
 **(image-size _image_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Returns the size of the given image object.
+Returns the size of the given image object in points.
+
+**(set-image-size! _image size_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Sets the size of _image_ to _size_, a size in points.
 
 **(bitmap? _obj_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns `#t` if _obj_ is a bitmap-based image. Otherwise, it returns `#f`.
 
-**(make-bitmap _drawing size scale_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(bitmap-size _bmap_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Creates a new bitmap-based image by drawing the object _drawing_ into an empty bitmap of size _size_. _scale_ is a factor determining the pixel density. For a _scale_ factor of 1.0 (default), _size_ corresponds to the number of horizontal and vertical pixels. For 2.0, the number of pixels is the double of the horizontal and vertical size, etc.
+Returns the size of the bitmap _bmap_ in points. If _bmap_ is not a bitmap object, `bitmap-size` returns `#f`.
+
+**(bitmap-pixels _bmap_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns the number of horizontal and vertical pixels of the bitmap _bmap_ as a size. If _bmap_ is not a bitmap object, `bitmap-size` returns `#f`.
+
+**(bitmap-exif-data _bmap_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns the EXIF metadata associated with bitmap _bmap_. EXIF metadata is represented as an association list in which symbols are used as keys.
+
+```scheme
+> (define photo (load-image (asset-file-path "Regensberg" "jpeg" "Images")))
+> (bitmap-exif-data photo)
+((ExposureBiasValue . 0)
+ (CustomRendered . 6)
+ (SensingMethod . 2)
+ (SubsecTimeOriginal . "615")
+ (SubsecTimeDigitized . "615")
+ (Flash . 0)
+ (ExposureTime . 0.00040306328093510683)
+ (OffsetTime . "+01:00")
+ (PixelXDimension . 8066)
+ (ExifVersion 2 3 1)
+ (OffsetTimeDigitized . "+01:00")
+ (ISOSpeedRatings 25)
+ (OffsetTimeOriginal . "+01:00")
+ (DateTimeDigitized . "2019:10:27 14:21:39")
+ (FlashPixVersion 1 0)
+ (WhiteBalance . 0)
+ (PixelYDimension . 3552)
+ (LensSpecification 4.25 4.25 1.7999999523162842 1.7999999523162842)
+ (ColorSpace . 65535)
+ (LensModel . "iPhone XS back camera 4.25mm f/1.8")
+ (SceneCaptureType . 0)
+ (ApertureValue . 1.6959938128383605)
+ (SceneType . 1)
+ (ShutterSpeedValue . 11.276932534193945)
+ (FocalLength . 4.25)
+ (FNumber . 1.8)
+ (LensMake . "Apple")
+ (FocalLenIn35mmFilm . 26)
+ (BrightnessValue . 10.652484683458134)
+ (ComponentsConfiguration 1 2 3 0)
+ (MeteringMode . 5)
+ (DateTimeOriginal . "2019:10:27 14:21:39"))
+```
+
+**(set-bitmap-exif-data! _bmap_ _exif_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Sets the EXIF metadata for the given bitmap _bmap_ to _exif_. _exif_ is an association list defining all the EXIF attributes with symbols being used as keys.
+
+```scheme
+> (define photo (load-image (asset-file-path "Regensberg" "jpeg" "Images")))
+> (set-bitmap-exif-data! photo
+    '((ExposureBiasValue . 0)
+      (Flash . 0)
+      (ExposureTime . 0.0005)
+      (PixelXDimension . 8066)
+      (PixelYDimension . 3552)
+      (ExifVersion 2 3 1)
+      (ISOSpeedRatings 25)
+      (FlashPixVersion 1 0)
+      (WhiteBalance . 0)
+      (LensSpecification 4.25 4.25 1.7999999523162842 1.7999999523162842)
+      (ColorSpace . 65535)
+      (SceneCaptureType . 0)
+      (ApertureValue . 1.6959938128383605)
+      (SceneType . 1)
+      (ShutterSpeedValue . 11.276932534193945)
+      (FocalLength . 4.25)
+      (FNumber . 1.8)
+      (BrightnessValue . 10.652484683458134)
+      (ComponentsConfiguration 1 2 3 0)
+      (OffsetTime . "+01:00")
+      (OffsetTimeOriginal . "+01:00")
+      (DateTimeOriginal . "2019:10:27 14:21:39")
+      (OffsetTimeDigitized . "+01:00")
+      (DateTimeDigitized . "2019:10:27 14:21:39")))
+```
+
+**(make-bitmap _drawing size_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(make-bitmap _drawing size ppi_)**  
+
+Creates a new bitmap-based image by drawing the object _drawing_ into an empty bitmap of size _size_ in points. _ppi_ determines the number of pixels per inch. By default, _ppi_ is set to 72. In this case, the number of pixels of the bitmap corresponds to the number of points (since 1 pixel corresponds to 1/72 of an inch). For a _ppi_ value of 144, the horizontal and vertial number of pixels is doubled, etc.
+
+**(bitmap-crop _bitmap rect_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Crops a rectangle from the given bitmap and returns the result in a new bitmap. _rect_ is a rectangle in pixels. Its intersection with the dimensions of _bitmap_ (in pixels) are used for cropping.
+
+**(bitmap-blur _bitmap radius_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Blurs the given bitmap with the given blur radius and returns the result in a new bitmap of the same size.
 
 **(save-bitmap _path bitmap format_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Saves a given bitmap-based image _bitmap_ in a file at filepath _path_. _format_ is a symbol specifying the image file format. Supported are: `png`, `jpg`, `gif`, `bmp`, and `tiff`.
+
+**(bitmap-\>bytevector _bitmap format_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns a bytevector with an encoding of _bitmap_ in the given format. _format_ is a symbol specifying the image format. Supported are: `png`, `jpg`, `gif`, `bmp`, and `tiff`.
 
 
 ## Transformations
@@ -424,7 +523,7 @@ Returns the blue color component of _color_.
 
 Returns the alpha color component of _color_.
 
-**(color->hex _color_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(color-\>hex _color_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 Returns a representation of the given _color_ in hex form as a string.
 
@@ -434,12 +533,12 @@ Returns a representation of the given _color_ in hex form as a string.
 ```
 
 **black** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[object]</span>  
-**gray**
-**white**
-**red**
-**green**
-**blue**
-**yellow**
+**gray**  
+**white**  
+**red**  
+**green**  
+**blue**  
+**yellow**  
 
 Predefined color objects.
 
