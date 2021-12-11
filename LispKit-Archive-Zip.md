@@ -1,5 +1,3 @@
-# LispKit Archive Zip
-
 Library `(lispkit archive zip)` provides an API for creating and managing zip archives. Zip archives are either persisted on the file system, or they are created in-memory. Zip archives can be opened either in read-only or read-write mode. They allow either files or in-memory data (in the form of bytevectors) to be included. Such _zip entries_ are either a file, a directory, or a symbolic link. In an archive, files are stored in either compressed or uncompressed form.
 
 
