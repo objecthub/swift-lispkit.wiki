@@ -87,37 +87,19 @@ the concatenation of the elements in the given bytevectors.
   ⇒  #u8(0 1 2 3 4 5)
 ```
 
-## Advanced
+## Input/Output
 
-**(utf8->string _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
-**(utf8->string _bytevector start_)**   
-**(utf8->string _bytevector start end_)**   
-**(string->utf8 _string_)**   
-**(string->utf8 _string start_)**   
-**(string->utf8 _string start end_)**   
+**(read-binary-file _path_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 
-These procedures translate between strings and bytevectors that encode those strings using the UTF-8 encoding. The `utf8->string` procedure decodes the bytes of a _bytevector_ between _start_ and _end_ and returns the corresponding string. The `string->utf8` procedure encodes the characters of a _string_ between _start_ and _end_ and returns the corresponding bytevector.
+Reads the file at _path_ and stores its content in a new bytevector which gets returned by `read-binary-file`.
 
-It is an error for _bytevector_ to contain invalid UTF-8 byte sequences.
+**(write-binary-file _path bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(write-binary-file _path bytevector start_)**   
+**(write-binary-file _path bytevector start end_)**   
 
-```scheme
-(utf8->string #u8(#x41))  ⇒  "A"
-(string->utf8 "λ")        ⇒  #u8(#xCE #xBB)
-```
+Writes the bytes of _bytevector_ between _start_ and _end_ into a new binary file at _path_. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
 
-**(bytevector->base64 _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
-**(bytevector->base64 _bytevector start_)**   
-**(bytevector->base64 _bytevector start end_)**   
-
-`bytevector->base64` encodes _bytevector_ between _start_ and _end_ as a string consisting of ASCII characters using the _Base64_ encoding scheme. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
-
-**(base64->bytevector _str_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
-**(base64->bytevector _str start_)**   
-**(base64->bytevector _str start end_)**   
-
-`base64->bytevector` assumes string _str_ is encoded using _Base64_ between _start_ and _end_ and returns a corresponding new decoded bytevector.
-
-If is an error if _str_ between _start_ and _end_ is not a valid _Base64_-encoded string. If _end_ is not provided, it is assumed to be the length of _str_. If _start_ is not provided, it is assumed to be 0.
+## Compression
 
 **(bytevector-deflate _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 **(bytevector-deflate _bytevector start_)**   
@@ -133,14 +115,74 @@ If is an error if _str_ between _start_ and _end_ is not a valid _Base64_-encode
 
 If is an error if _bytevector_, between _start_ and _end_, is not encoded using _Deflate_. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
 
-## Input/Output
+**(bytevector-zip _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(bytevector-zip _bytevector start_)**   
+**(bytevector-zip _bytevector start end_)**   
 
-**(read-binary-file _path_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+`bytevector-zip` encodes _bytevector_ between _start_ and _end_ using the _Deflate_ data compression alogrithm returning a new compressed bytevector which is using a _zlib_ wrapper. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
 
-Reads the file at _path_ and stores its content in a new bytevector which gets returned by `read-binary-file`.
+**(bytevector-unzip _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(bytevector-unzip _bytevector start_)**   
+**(bytevector-unzip _bytevector start end_)**   
 
-**(write-binary-file _path bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
-**(write-binary-file _path bytevector start_)**   
-**(write-binary-file _path bytevector start end_)**   
+`bytevector-unzip` assumes _bytevector_ is using a _zlib_ wrapper for data encoded using the _Deflate_ data compression alogrithm between _start_ and _end_. The procedure returns a corresponding new decoded bytevector.
 
-Writes the bytes of _bytevector_ between _start_ and _end_ into a new binary file at _path_. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
+If is an error if _bytevector_, between _start_ and _end_, is not encoded using _Deflate_ or is not using the _zlib_ wrapper format. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
+
+**(bytevector-gzip _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(bytevector-gzip _bytevector start_)**   
+**(bytevector-gzip _bytevector start end_)**   
+
+`bytevector-gzip` encodes _bytevector_ between _start_ and _end_ using the _Deflate_ data compression alogrithm returning a new compressed bytevector which is using a _gzip_ wrapper. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
+
+**(bytevector-gunzip _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(bytevector-gunzip _bytevector start_)**   
+**(bytevector-gunzip _bytevector start end_)**   
+
+`bytevector-gunzip` assumes _bytevector_ is using a _gzip_ wrapper for data encoded using the _Deflate_ data compression alogrithm between _start_ and _end_. The procedure returns a corresponding new decoded bytevector.
+
+If is an error if _bytevector_, between _start_ and _end_, is not encoded using _Deflate_ or is not using the _gzip_ wrapper format. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
+
+## Advanced
+
+**(utf8-\>string _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(utf8-\>string _bytevector start_)**   
+**(utf8-\>string _bytevector start end_)**   
+**(string-\>utf8 _string_)**   
+**(string-\>utf8 _string start_)**   
+**(string-\>utf8 _string start end_)**   
+
+These procedures translate between strings and bytevectors that encode those strings using the UTF-8 encoding. The `utf8->string` procedure decodes the bytes of a _bytevector_ between _start_ and _end_ and returns the corresponding string. The `string->utf8` procedure encodes the characters of a _string_ between _start_ and _end_ and returns the corresponding bytevector.
+
+It is an error for _bytevector_ to contain invalid UTF-8 byte sequences.
+
+```scheme
+(utf8->string #u8(#x41))  ⇒  "A"
+(string->utf8 "λ")        ⇒  #u8(#xCE #xBB)
+```
+
+**(bytevector-\>base64 _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(bytevector-\>base64 _bytevector start_)**   
+**(bytevector-\>base64 _bytevector start end_)**   
+
+`bytevector->base64` encodes _bytevector_ between _start_ and _end_ as a string consisting of ASCII characters using the _Base64_ encoding scheme. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
+
+**(base64-\>bytevector _str_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(base64-\>bytevector _str start_)**   
+**(base64-\>bytevector _str start end_)**   
+
+`base64->bytevector` assumes string _str_ is encoded using _Base64_ between _start_ and _end_ and returns a corresponding new decoded bytevector.
+
+If is an error if _str_ between _start_ and _end_ is not a valid _Base64_-encoded string. If _end_ is not provided, it is assumed to be the length of _str_. If _start_ is not provided, it is assumed to be 0.
+
+**(bytevector-adler32 _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(bytevector-adler32 _bytevector start_)**   
+**(bytevector-adler32 _bytevector start end_)**   
+
+`bytevector-adler32` computes the Adler32 checksum for _bytevector_ between _start_ and _end_. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
+
+**(bytevector-crc32 _bytevector_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(bytevector-crc32 _bytevector start_)**   
+**(bytevector-crc32 _bytevector start end_)**   
+
+`bytevector-crc32` computes the CRC32 checksum for _bytevector_ between _start_ and _end_. If _end_ is not provided, it is assumed to be the length of _bytevector_. If _start_ is not provided, it is assumed to be 0.
