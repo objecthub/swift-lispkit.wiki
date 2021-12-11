@@ -1,5 +1,3 @@
-# LispKit Math Util
-
 Library `(lispkit math util)` implements mathematical utility functions.
 
 
