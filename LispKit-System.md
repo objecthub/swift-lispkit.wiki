@@ -1,57 +1,95 @@
-## Source files
+## File paths
 
-**(load _filename_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-**(load _filename_ _environment_)**  
+Files and directories are referenced by _paths_. Paths are strings consisting of directory names separated by character `'/'` optionally followed by a file name (if the path refers to a file) and a path extension (sometimes also called _file name suffix_, if the path refers to a file). Paths are either _absolute_, if they start with character `'/'`, or they are _relative_ to some unspecified directory.
 
-`load` reads a source file specified by _filename_ and executes it in the given _environment_. If no environment is specified, the current _interaction environment_ is used, which can be accessed via `(interaction-environment)`. Execution of the file consists of reading expressions and definitions from the file, compiling them, and evaluating them sequentially in the environment. `load` returns the result of evaluating the last expression or definition from the file. During compilation, the special form `source-directory` can be used to access the directory in which the executed file is located.
-
-It is an error if _filename_ is not a string. If _filename_ is not an absolute file path, LispKit will try to find the file in a predefined set of directories, such as the default libraries search path. If no file suffixes are provided, the system is trying to determine the right suffix. For instance, `(load "Prelude")` will find the prelude file, determine its suffix and load and execute the file.
-
-
-## File operations
-
-Files and directories are referenced by _paths_. Paths are strings consisting of directory names separated by character `'/'` optionally followed by a file name (if the path refers to a file). Paths are either _absolute_, if they start with character `'/'`, or they are _relative_ to some unspecified directory.
-
-If a relative path is used to refer to a concrete directory or file, e.g. in the API provided by library `(lispkit port)`, typically the path is interpreted as relative to the `current-directory`, unless specified otherwise.
-
-LispKit supports ways to read and write files, inspect directories, get metadata about files (e.g. file sizes), etc.
+If a relative path is used to refer to a concrete directory or file, e.g. in the API provided by library `(lispkit port)`, typically the path is interpreted as relative to the path as defined by the parameter object `current-directory`, unless specified otherwise.
 
 **current-directory** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[parameter object]</span>  
 
 Defines the path referring to the _current directory_. Each LispKit virtual machine has its own current directory.
 
-**source-directory** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[syntax]</span>  
+**(source-directory)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[syntax]</span>  
 
 Returns the directory in which the source file is located which is currently being compiled and executed. Typically, such source files are executed via procedure `load`.
 
+**(home-directory)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(home-directory _username_)**  
+**(home-directory _username non-sandboxed?_)**  
+
+Returns the path of the home directory of the user identified via string _username_. If _username_ is not given or is set to `#f`, the name of the current user is used as a default. The name of the current user can be retrieved via procedure `current-user-name`. If boolean argument _non-sandboxed?_ is set to `#t`, `home-directory` will return the Unix home directory path, even if LispKit is used in a sandboxed application such as LispPad.
+
+```scheme
+(home-directory "objecthub")  ⇒  "/Users/objecthub")
+```
+
+**(system-directory _type_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns a list of paths to system directories specified via symbol _type_ for the current user. In most cases, a single value is returned. The following `type` values are supported:
+
+  - `desktop`: The "Desktop" folder.
+  - `downloads`: The "Downloads" folder.
+  - `movies`: The "Movies" folder.
+  - `music`: Ths "Music folder.
+  - `pictures`: The "Pictures" folder.
+  - `documents`: The "Documents" folder.
+  - `icloud`: The "Documents" folder on iCloud.
+  - `shared-public`: The "Public" folder.
+  - `application-support`: The application support directory on iOS (only accessible to the application hosting LispKit)
+  - `application-scripts`: The folder where AppleScript source code is stored (only available on macOS).
+  - `cache`: The cache directory on iOS.
+  - `temporary`: A shared temporary folder.
+
+```scheme
+(system-directory 'documents)  ⇒  ("/Users/objecthub/Documents")
+(system-directory 'desktop)  ⇒  ("/Users/objecthub/Desktop")
+```
+
 **(path _path comp ..._)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Constructs a new relative file or directory path consisting of a relative (or absolute) base path _base_ and a number of path components _comp ..._. If it is not possible to coonstruct a valid path, this procedure returns `#f`.  
-Example: `(path "one" "two" "three.png")` ⇒ `"one/two/three.png"`
+Constructs a new relative file or directory path consisting of a relative (or absolute) base path _base_ and a number of path components _comp ..._. If it is not possible to coonstruct a valid path, this procedure returns `#f`.
+
+```scheme
+(path "one" "two" "three.png")  ⇒  "one/two/three.png"
+```
 
 **(parent-path _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Returns the parent path of _path_. The result is either a relative path if _path_ is relative, or the result is an absolute path. `parent-path` returns `#f` if _path_ is not a valid path.   
-Example: `(parent-path "one/two/three.png")` ⇒ `"one/two"`   
-`(parent-path "three.png")` ⇒ `"."`
+Returns the parent path of _path_. The result is either a relative path if _path_ is relative, or the result is an absolute path. `parent-path` returns `#f` if _path_ is not a valid path.
+
+```scheme
+(parent-path "one/two/three.png")  ⇒  "one/two"
+(parent-path "three.png")          ⇒  "."
+```
 
 **(path-components _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
-Returns the individual components of a (relative or absolute) _path_ as a list of strings. Returns `#f` if _path_ is not a valid path.   
-Example: `(path-components "one/two/three.png")` ⇒ `("one" "two" "three.png")`
+Returns the individual components of a (relative or absolute) _path_ as a list of strings. Returns `#f` if _path_ is not a valid path.
+
+```scheme
+(path-components "one/two/three.png")  ⇒  ("one" "two" "three.png")
+```
 
 **(file-path _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(file-path _path base_)**   
+**(file-path _path base resolve?_)**   
 
-Constructs a new absolute file or directory path consisting of a base path _base_ and a relative file path _path_.   
-Example: `(file-path "Photos/img01.jpg" "/Users/objecthub")` ⇒ `"/Users/objecthub/Photos/img01.jpg"`
+Constructs a new absolute file or directory path consisting of a base path _base_ and a relative file path _path_. Procedure `file-path` will also resolve symbolic links if boolean argument _resolve?_ is `#t`. The default for _resolve?_ is `#f`. Tilde is always resolved, if provided either in _path_ or _base_.
+
+```scheme
+(file-path "Photos/img.jpg" "/Users/mz/Desktop")
+⇒  "/Users/mz/Desktop/Photos/img.jpg"
+(file-path "~/Images/test.jpg")
+⇒  "/Users/objecthub/Images/test.jpg"
+(file-path "~/Images/test.jpg" "/random")
+⇒  "/Users/objecthub/Images/test.jpg"
+```
 
 **(asset-file-path _name type_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 **(asset-file-path _name type dir_)**   
 
-Returns a new absolute file or directory path to a LispKit _asset_. An asset is identified via a file _name_, a file _type_, and an optional directory path _dir_. _name_, _type_, and _dir_ are all strings. An asset is a file which is located directly or indirectly in one of the asset directories part of the LispKit installation. An asset has a _type_, which is the default suffix of the file (e.g. `"png"` for PNG images). If _dir_ is provided, it is a relative path to a sub-directory within a matching asset directory.
+Returns a new absolute file or directory path to a LispKit _asset_. An asset is identified via a file _name_, a file _type_, and an optional directory path _dir_. _name_, _type_, and _dir_ are all strings. An asset is a file which is located directly or indirectly in one of the asset directories part of the LispKit installation. An asset has a _type_, which is the default path extension of the file (e.g. `"png"` for PNG images). If _dir_ is provided, it is a relative path to a sub-directory within a matching asset directory.
 
-`asset-file-path` constructs a relative file path in the following way (assuming there is no existing file suffix already):
+`asset-file-path` constructs a relative file path in the following way (assuming there is no existing file path extension already):
 
 &nbsp;&nbsp;&nbsp;_dir/name.type_
 
@@ -61,9 +99,45 @@ It then searches the asset paths in their given order for a file matching this r
 
 If _path_ refers to a file, then `parent-file-path` returns the directory in which this file is contained. If _path_ refers to a directory, then `parent-file-path` returns the directory in which this directory is contained. The result of _parent-file-path_ is always an absolute path.
 
-**(file-path-root? _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+**(path-extension _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns the path extension of _path_ or `#f` if there is no path extension.
+
+```scheme
+(path-extension "/foo/bar.txt")  ⇒  "txt"
+(path-extension "/foo/bar")      ⇒  #f
+```
+
+**(append-path-extension _path ext opt_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Appends path extension string _ext_ to the file path _path_. The extension is added no matter whether _path_ has an extension already or not, unless _opt_ is set to `#t`, in which case extension _ext_ is only added if there is no extension already.
+
+```scheme
+(append-path-extension "/foo/bar" "txt")        ⇒  "/foo/bar.txt"
+(append-path-extension "/foo/bar.txt" "mp3")    ⇒  "/foo/bar.txt.mp3"
+(append-path-extension "/foo/bar.txt" "mp3" #t) ⇒  "/foo/bar.txt"
+(append-path-extension "" "txt")                ⇒  #f
+```
+
+**(remove-path-extension _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Removes the path extension of _path_ if one exists and returns the resulting path. If no path extension exists, _path_ is returned.
+
+```scheme
+(remove-path-extension "/foo/bar")         ⇒  "/foo/bar"
+(remove-path-extension "/foo/bar.txt")     ⇒  "/foo/bar"
+(remove-path-extension "/foo/bar.txt.mp3") ⇒  "/foo/bar.txt"
+(remove-path-extension "")                 ⇒  ""
+```
+
+**(file-path-root? _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>   
 
 Returns `#t` if _path_ exists and corresponds to the root of the directory hierarchy. The root is typically equivalent to "/". It is an error if _path_ is not a string.
+
+
+## File operations
+
+LispKit supports ways to explore the file system, test if files or directories exist, read and write files, list directory contents, get metadata about files (e.g. file sizes), etc. Most of this functionality is provided by the libraries `(lispkit system)` and `(lispkit port)`.
 
 **(file-exists? _filepath_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
@@ -76,6 +150,30 @@ The `directory-exists?` procedure returns `#t` if the named directory exists at 
 **(file-or-directory-exists? _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
 The `file-or-directory-exists?` procedure returns `#t` if the named file or directory exists at the time the procedure is called, and `#f` otherwise. It is an error if _filename_ is not a string.
+
+**(file-readable? _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns `#t` if the file at _path_ exists and is readable; returns `#f` otherwise.
+
+**(directory-readable? _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns `#t` if the directory at _path_ exists and is readable; returns `#f` otherwise.
+
+**(file-writable? _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns `#t` if the file at _path_ exists and is writable; returns `#f` otherwise.
+
+**(directory-writable? _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns `#t` if the directory at _path_ exists and is writable; returns `#f` otherwise.
+
+**(file-deletable? _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns `#t` if the file at _path_ exists and is deletable; returns `#f` otherwise.
+
+**(directory-deletable? _path_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns `#t` if the file at _path_ exists and is deletab; returns `#f` otherwise.
 
 **(delete-file _filepath_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
@@ -143,9 +241,9 @@ Opens the given url in the default browser and makes the browser the frontmost a
 
 `http-get` performs an `http get` request for the given URL. `timeout` is a floating point number defining the time in seconds it should take at most for receiving a response. `http-get` returns two values: the HTTP header in form of an association list, and the content in form of a bytevector. It is an error if the `http get` request fails. Example:
 
-`(http-get "http://github.com/objecthub")`
-⇒ 
-```
+```scheme
+(http-get "http://github.com/objecthub")
+⇒
 (("Date" . "Sat, 17 Nov 2018 22:47:19 GMT")
  ("Referrer-Policy" . "origin-when-cross-origin, strict-origin-when-cross-origin")
  ("X-XSS-Protection" . "1; mode=block")
@@ -159,10 +257,6 @@ Opens the given url in the default browser and makes the browser the frontmost a
 
 
 ## Time operations
-
-**(time _expr_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[syntax]</span>  
-
-`time` compiles _expr_ and executes it. The form displays the time it took to execute _expr_ as a side-effect. It returns the result of executing _expr_.
 
 **(current-second)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
 
@@ -339,129 +433,3 @@ Returns information about the user specified via _username_ in form of a list. T
    6. Default shell (string)
 
 Here is an example showing the result for invocation `(user-data "objecthub")`: `(501 20 "objecthub" "Max Mustermann" "/Users/objecthub/" "/bin/bash")`.
-
-
-## Scheme environment
-
-**(gc)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-
-Force garbage collection to be performed.
-
-**(compile _expr_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-
-Compiles expression _expr_ and displays the disassembled code. This is what is being printed when executing `(compile '(do ((i 0 (fx1+ i)))((fx> i 10))(display i)(newline)))`:
-
-```
-CONSTANTS:
-    0: #<procedure display>
-    1: #<procedure newline>
-INSTRUCTIONS:
-    0: alloc 1
-    1: push_fixnum 0
-    2: make_local_variable 0
-    3: push_local_value 0
-    4: push_fixnum 10
-    5: fx_gt
-    6: branch_if 14                    ;; jump to 20
-    7: make_frame
-    8: push_constant 0                 ;; #<procedure display>
-    9: push_local_value 0
-   10: call 1
-   11: pop
-   12: make_frame
-   13: push_constant 1                 ;; #<procedure newline>
-   14: call 0
-   15: pop
-   16: push_local_value 0
-   17: fx_inc
-   18: set_local_value 0
-   19: branch -16                      ;; jump to 3
-   20: push_void
-   21: reset 0, 1
-   22: return
-```
-
-**(disassemble _proc_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-
-Disassembles procedure _proc_ and prints out the code. This is what is being printed when executing `(disassemble caddr)`:
-
-```
-CONSTANTS:
-INSTRUCTIONS:
-    0: assert_arg_count 1
-    1: push_global 426
-    2: make_frame
-    3: push_global 431
-    4: push_local 0
-    5: call 1
-    6: tail_call 1
-```
-
-**(trace-calls)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-**(trace-calls _level_)**  
-
-This function is used to enable/disable call tracing. When call tracing is enabled, all function calls that are executed by the virtual machine are being printed to the console. Call tracing operates at three levels:
-
-   - `0`: Call tracing is switched off
-   - `1`: Call tracing is enabled only for procedures for which it is enabled (via function `set-procedure-trace!`)
-   - `2`: Call tracing is switched on for all procedures (independent of procedure-level tracing being enabled or disabled)
-
-`(trace-calls n)` will set call tracing to level `n`. If the level is ommitted, `trace-calls` will return the current call tracing level.
-
-For instance, if call tracing is enabled via `(trace-calls 2)`, executing `(fib 3)` will print the following call trace.
-
-```scheme
-> (define (fib n)
-    (if (< n 2) n (+ (fib (- n 1)) (fib (- n 2)))))
-> (trace-calls 2)
-> (fib 2)
-  ↪︎ (fib 2) in <repl>
-    ⟶ (< 2 2) in fib
-    ⟵ #f from <
-    ⟶ (- 2 1) in fib
-    ⟵ 1 from -
-    ⟶ (fib 1) in fib
-      ⟶ (< 1 2) in fib
-      ⟵ #t from < in fib
-    ⟵ 1 from fib in fib
-    ⟶ (- 2 2) in fib
-    ⟵ 0 from -
-    ⟶ (fib 0) in fib
-      ⟶ (< 0 2) in fib
-      ⟵ #t from < in fib
-    ⟵ 0 from fib in fib
-  ↪︎ (+ 1 0) in fib
-  ⟵ 1 from fib
-1
-```
-
-Function invocations are prefixed with `⟶`,  or `↪` if it's a tail call. The value returned by a function call is prefixed with `⟵`.
-
-**(procedure-trace? _proc_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-
-Returns `#f` if procedure-level call tracing is disabled for _proc_, `#t` otherwise.
-
-**(set-procedure-trace! _proc trace?_)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-
-Enables procedure-level call tracing for procedure _proc_ if _trace?_ is set to `#t`. It disables call tracing for _proc_ if _trace?_ is `#f`.
-
-**(available-symbols)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-
-Returns a list of all symbols that have been used so far.
-
-**(loaded-libraries)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-
-Returns a list of all libraries that have been loaded so far.
-
-```scheme
-> (loaded-libraries)
-((lispkit draw) (lispkit base) (lispkit port) (lispkit control) (lispkit type) (lispkit list) (lispkit string) (lispkit math) (lispkit date-time) (lispkit dynamic) (lispkit char-set) (lispkit bytevector) (lispkit char) (lispkit vector) (lispkit regexp) (lispkit record) (lispkit hashtable) (lispkit system) (lispkit core) (lispkit gvector) (lispkit box))
-```
-
-**(loaded-sources)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-
-Returns a list of all sources that have been loaded.
-
-**(environment-info)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
-
-Prints out debug information about the current execution environment (mostly relevant for developing LispKit).
