@@ -70,14 +70,24 @@ This is necessary, because LispKit’s escape procedures have unlimited extent a
 ## File ports
 
 **(open-input-file _filepath_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
-**(open-binary-input-file _filepath_)**   
+**(open-input-file _filepath fail_)**   
 
-Takes a _filepath_ referring to an existing file and returns a textual input port or binary input port that is capable of delivering data from the file. If the file does not exist or cannot be opened, an error that satisfies `file-error?` is signaled.
+Takes a _filepath_ referring to an existing file and returns a textual input port that is capable of delivering data from the file. If the file does not exist or cannot be opened, an error that satisfies `file-error?` is signaled if argument _fail_ is not provided. If _fail_ is provided, it is returned in case an error occured.
+
+**(open-binary-input-file _filepath_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(open-binary-input-file _filepath fail_)**   
+
+Takes a _filepath_ referring to an existing file and returns a binary input port that is capable of delivering data from the file. If the file does not exist or cannot be opened, an error that satisfies `file-error?` is signaled if argument _fail_ is not provided. If _fail_ is provided, it is returned in case an error occured.
 
 **(open-output-file _filepath_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
-**(open-binary-output-file _filepath_)**  
+**(open-output-file _filepath fail_)**   
 
-Takes a _filepath_ referring to an output file to be created and returns a textual output port or binary output port that is capable of writing data to the new file. If a file with the given name exists already, the effect is unspecified. If the file cannot be opened, an error that satisfies `file-error?` is signaled.
+Takes a _filepath_ referring to an output file to be created and returns a textual output port that is capable of writing data to the new file. If a file with the given name exists already, the effect is unspecified. If the file cannot be opened, an error that satisfies `file-error?` is signaled if argument _fail_ is not provided. If _fail_ is provided, it is returned in case an error occured.
+
+**(open-binary-output-file _filepath_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(open-binary-output-file _filepath fail_)**   
+
+Takes a _filepath_ referring to an output file to be created and returns a binary output port that is capable of writing data to the new file. If a file with the given name exists already, the effect is unspecified. If the file cannot be opened, an error that satisfies `file-error?` is signaled if argument _fail_ is not provided. If _fail_ is provided, it is returned in case an error occured.
 
 **(with-input-from-file _filepath thunk_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 **(with-output-to-file _filepath thunk_)**  
@@ -175,20 +185,44 @@ This procedure is defined as follows:
 ## URL ports
 
 **(open-input-url _url_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(open-input-url _url timeout_)**  
+**(open-input-url _url timeout fail_)**  
 
-Takes a _url_ referring to an existing resource and returns a textual input port that is capable of reading data from the resource (e.g. via HTTP).
+Takes a _url_ referring to an existing resource and returns a textual input port that is capable of reading data from the resource (e.g. via HTTP). _timeout_ specifies a timeout in seconds as a flonum for the operation to wait. If no data is available, the procedure will fail either by throwing an exception or by returning value _fail_ if provided.
 
 **(open-binary-input-url _url_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(open-binary-input-url _url timeout_)**  
+**(open-binary-input-url _url timeout fail_)**   
 
-Takes a _url_ referring to an existing resource and returns a binary input port that is capable of reading data from the resource (e.g. via HTTP).
+Takes a _url_ referring to an existing resource and returns a binary input port that is capable of reading data from the resource (e.g. via HTTP). _timeout_ specifies a timeout in seconds as a flonum for the operation to wait. If no data is available, the procedure will fail either by throwing an exception or by returning value _fail_ if provided.
 
 **(with-input-from-url _url thunk_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 
 The given _url_ is opened for input as if by `open-input-url`, and the new input port is made to be the value returned by `current-input-port`. The _thunk_ is then called with no arguments. When the _thunk_ returns, the port is closed and the previous default is restored. It is an error if _thunk_ does not accept zero arguments. The procedure returns the values yielded by _thunk_. If an escape procedure is used to escape from the continuation of this procedure, they behave exactly as if `current-input-port` had been bound dynamically with `parameterize`.
 
-**(call-with-input-url _obj_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+**(call-with-input-url _url proc_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 
-`call-with-input-url` creates a textual input port by opening the resource at _url_ for input as if by `open-input-url`. This port and _proc_ are then passed to a procedure equivalent to `call-with-port`. It is an error if _proc_ does not accept one argument.
+`call-with-input-url` creates a textual input port by opening the resource at _url_ for input as if by `open-input-url`. This port and _proc_ are then passed to a procedure equivalent to `call-with-port`. It is an error if _proc_ does not accept one argument. Here is an implementation of `call-with-input-url`:
+
+```scheme
+(define (call-with-input-url url proc)
+  (let* ((port (open-input-url url))
+         (res (proc port)))
+    (close-input-port port)
+    res))
+```
+
+**(try-call-with-input-url _url proc thunk_)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+
+`try-call-with-input-url` creates a textual input port by opening the resource at _url_ for input as if by `open-input-url`. This port and _proc_ are then passed to a procedure equivalent to `call-with-port` in case it was possible to open the port. If the port couldn't be opened, _thunk_ gets invoked. It is an error if _proc_ does not accept one argument and if _thunk_ requires at least one argument. Here is an implementation of `try-call-with-input-url`:
+
+```scheme
+(define (try-call-with-input-url url proc thunk)
+  (let ((port (open-input-url url 60.0 #f)))
+    (if port
+        (car (cons (proc port) (close-input-port port)))
+        (thunk))))
+```
 
 ## Asset ports
 
@@ -309,6 +343,10 @@ The `write-simple` procedure is the same as `write`, except that shared structur
 Writes a representation of _obj_ to the given textual output _port_. Strings that appear in the written representation are output as if by `write-string` instead of by `write`. Symbols are not escaped. Character objects appear in the representation as if written by `write-char` instead of by `write`. `display` will not loop forever on self-referencing pairs, vectors, or records.
 
 The `write` procedure is intended for producing machine-readable output and `display` for producing human-readable output.
+
+**(display* _obj ..._)** <span style="float:right;text-align:rigth;">[procedure]</span>   
+
+Writes a representation of _obj ..._ to the current default textual output port. Strings that appear in the written representation are output as if by `write-string` instead of by `write`. Symbols are not escaped. Character objects appear in the representation as if written by `write-char` instead of by `write`. `display*` will not loop forever on self-referencing pairs, vectors, or records.
 
 **(newline)** <span style="float:right;text-align:rigth;">[procedure]</span>   
 **(newline _port_)**   
