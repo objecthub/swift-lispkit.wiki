@@ -1,5 +1,3 @@
-# LispKit Draw Chart Bar
-
 Library `(lispkit draw chart bar)` supports drawing bar charts based on a data-driven API in which _bar charts_ are being described declaratively. A drawing function is then able to draw a bar chart into a given drawing as defined by library `(lispkit draw)`.
 
 
@@ -7,7 +5,7 @@ Library `(lispkit draw chart bar)` supports drawing bar charts based on a data-d
 
 The following diagram shows a generic bar chart model including the various elements that make up bar charts and parameters that can be configured:
 
-![Bar Chart Model and Parameters](x-devonthink-item://B0D68944-538F-432F-BB26-40D578EDF35C)
+![Bar Chart Model and Parameters](https://github.com/objecthub/swift-lispkit/blob/master/Assets/bar-chart-params.png)
 
 The bar chart model on which library `(lispkit draw chart bar)` is based on consists of the following components:
 
