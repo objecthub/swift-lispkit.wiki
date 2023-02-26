@@ -18,14 +18,7 @@ A thread in LispKit encapsulates a _thunk_ which it eventually executes, a _name
 
 A "running" thread is a thread that is currently executing. There can be more than one running thread on a multiprocessor machine. A "runnable" thread is a thread that is ready to execute or running. A thread is "blocked" if it is waiting for a mutex to become unlocked, the end of a "sleep" period, etc. A "new" thread is a thread that has not yet become runnable. A new thread becomes runnable when it is started explicitly. A "terminated" thread is a thread that can no longer become runnable. Deadlocked threads are not considered terminated. The only valid transitions between the thread states are from new to runnable, between runnable and blocked, and from any state to terminated:
 
-```
-                         unblock  
-       start            <-------  
-  NEW -------> RUNNABLE -------> BLOCKED  
-    \             |      block   /  
-     \            v             /  
-      +-----> TERMINATED <-----+  
-```
+![Thread states](https://github.com/objecthub/swift-lispkit/blob/master/Assets/thread-states.png)
 
 The API of library `(lispkit thread)` provides procedures for triggering thread state transitions and for determining the current state of threads.
 
