@@ -15,10 +15,6 @@ Here is an example for creating and initializing a directed graph with library `
               (7 8)(2 8))))
 ```
 
-This is the graph that is implemented by this code:
-
-![Graph g](x-devonthink-item://9B24E00D-A40F-45FA-8E4B-D19FFB0DD91D)
-
 The following lines illustrate some of the features of library `(lispkit graph)`:
 
 ```scheme
