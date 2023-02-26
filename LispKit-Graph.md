@@ -15,6 +15,10 @@ Here is an example for creating and initializing a directed graph with library `
               (7 8)(2 8))))
 ```
 
+This is the graph that is implemented by this code:
+
+![Graph g](https://github.com/objecthub/swift-lispkit/blob/master/Assets/sample-graph.png)
+
 The following lines illustrate some of the features of library `(lispkit graph)`:
 
 ```scheme
