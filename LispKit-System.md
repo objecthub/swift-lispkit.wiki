@@ -227,7 +227,7 @@ Creates a directory with path _dirpath_. If the directory exists already or if i
 **(open-file _filepath app_)**  
 **(open-file _filepath app activate_)**  
 
-Opens the file specified by _filepath_ with the application _app_. _activate_ is a boolean argument. If it is `#t`, it will make _app_ the frontmost application after invoking it. If _app_ is not specified, the default application for the type of the file specified by _filepath_ is used. If _activate_ is not specified, it is assumed it is `#t`. `open-file` returns `#t` if it was possible to open the file, `#f` otherwise. Example: `(open-file "/Users/objecthub/main.swift" "TextEdit")`.
+Opens the file specified by _filepath_ with the application _app_. _app_ is either an application name or a file path. _activate_ is a boolean argument. If it is `#t`, it will make _app_ the frontmost application after invoking it. If _app_ is not specified, the default application for the type of the file specified by _filepath_ is used. If _activate_ is not specified, it is assumed it is `#t`. `open-file` returns `#t` if it was possible to open the file, `#f` otherwise. Example: `(open-file "/Users/objecthub/main.swift" "TextEdit")`.
 
 
 ## Network operations
@@ -445,3 +445,18 @@ Returns information about the user specified via _username_ in form of a list. T
    6. Default shell (string)
 
 Here is an example showing the result for invocation `(user-data "objecthub")`: `(501 20 "objecthub" "Max Mustermann" "/Users/objecthub/" "/bin/bash")`.
+
+**(terminal-size)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+If a program gets executed in a terminal window, it might be possible to determine the number of columns and rows of that window. In this case, procedure `terminal-size` returns a pair consisting of the number of columns and the number of rows (both in terms of number of characters). If this is not possible, `terminal-size` returns `#f`.
+
+
+## Miscellaneous
+
+**(make-uuid)** &nbsp;&nbsp;&nbsp; <span style="float:right;text-align:rigth;">[procedure]</span>  
+
+Returns a random UUID string. A UUID (Universally Unique Identifier) is a 128-bit label. `make-uuid` returns a string with a hexadecimal representation using the 8-4-4-4-12 format.
+
+```scheme
+(make-uuid) ⇒ "9AF65983-8D44-43CB-AE9B-2FF49ED898BE"
+```
