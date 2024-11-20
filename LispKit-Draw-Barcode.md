@@ -1,5 +1,3 @@
-# LispKit Draw Barcode
-
 Library `(lispkit draw barcode)` provides procedures for generating images of barcodes. Supported are _Code 128_, _QR Code_, _Aztec_, and _PDF417_ barcodes.
 
 _Code 128_ is a high-density linear barcode defined in ISO 15417. It is used for alphanumeric or numeric-only barcodes and can encode any of the 128 ASCII characters. _GS1-128_ (formerly known as _UCC/EAN-128_) is a subset of _Code 128_ and is used extensively worldwide in retail, shipping and packaging industries as a product identification code.
